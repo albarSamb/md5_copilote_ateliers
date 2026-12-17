@@ -1,0 +1,42 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  display: flex;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #14202b;
+  background: #f5f4f0;
+}
+
+.sidebar {
+  width: 240px;
+  padding: 24px 16px;
+  background: #14202b;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h1 { font-size: 1.2rem; margin: 0 0 24px; }
+.sidebar nav { display: flex; flex-direction: column; gap: 6px; }
+.sidebar a, .sidebar .soon { padding: 8px 12px; border-radius: 6px; color: #cfd8dc; text-decoration: none; }
+.sidebar a.active { background: #1b6b5a; color: #fff; }
+.sidebar .soon { opacity: 0.5; }
+.sidebar .note { margin-top: auto; font-size: 0.75rem; opacity: 0.6; }
+
+main { flex: 1; padding: 32px; }
+
+.card {
+  max-width: 480px;
+  padding: 16px 20px;
+  background: #fff;
+  border: 1px solid #e0ddd5;
+  border-radius: 8px;
+}
+
+.card h3 { margin-top: 0; }
+#health { list-style: none; padding: 0; margin: 0; }
+#health li { padding: 4px 0; }
+.ok { color: #1b6b5a; }
+.ko { color: #b5441b; }
