@@ -1,0 +1,15 @@
+# Secrets
+.env
+
+# Data from the course pack (never versioned, see docs)
+data/raw/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Local databases
+*.db
+*.sqlite3

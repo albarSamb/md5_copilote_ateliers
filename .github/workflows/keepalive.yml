@@ -1,0 +1,28 @@
+# Daily call that wakes the Render service and writes a heartbeat in Neo4j.
+# Aura Free pauses an instance after 72 hours without writes.
+# Requires the repository variable APP_URL (Settings > Secrets and variables > Actions > Variables).
+# Scheduled workflows only run from the default branch.
+name: keepalive
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Write Neo4j heartbeat through the API
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "Repository variable APP_URL is not set"
+            exit 1
+          fi
+          curl --fail --silent --show-error \
+            --retry 5 --retry-delay 20 --retry-all-errors \
+            --max-time 120 \
+            -X POST "$APP_URL/api/keepalive"
