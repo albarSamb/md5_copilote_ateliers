@@ -13,7 +13,7 @@
       <a href="#accueil" data-view="accueil">Accueil</a>
       <a href="#tableau-de-bord" data-view="tableau-de-bord">Tableau de bord</a>
       <a href="#comptabilite" data-view="comptabilite">Comptabilité</a>
-      <a href="#question" data-view="question">Question au référentiel</a>
+      <a href="#question" data-view="question">Poser une question</a>
       <a href="#alertes" data-view="alertes">Alertes</a>
       <a href="#factures" data-view="factures">Factures fournisseurs</a>
       <a href="#pre-devis" data-view="pre-devis">Pré-devis</a>
@@ -40,20 +40,29 @@
 
   <main>
     <section id="view-accueil" class="view">
-      <h2>Copilote d'atelier</h2>
-      <p>Version en construction. Les modules arrivent étape par étape.</p>
+      <h2>Bonjour Bruno</h2>
+      <p class="hint">Votre atelier en un coup d'œil : devis, chantiers, factures et questions du quotidien.
+        Rien ne part chez un client sans votre validation.</p>
 
-      <section class="card">
-        <h3>État des services</h3>
-        <ul id="health">
-          <li>Vérification en cours… (le premier chargement peut prendre une minute)</li>
-        </ul>
-      </section>
+      <div class="home-grid">
+        <a class="card home-card" href="#tableau-de-bord"><h3>Tableau de bord</h3>
+          <p>Chiffre d'affaires signé, devis en cours, chantiers de la semaine.</p></a>
+        <a class="card home-card" href="#pre-devis"><h3>Pré-devis</h3>
+          <p>Votre note de visite devient une fiche chiffrée, que vous corrigez puis validez.</p></a>
+        <a class="card home-card" href="#question"><h3>Poser une question</h3>
+          <p>TVA, prix, temps de pose, mentions obligatoires, accords fournisseurs.</p></a>
+        <a class="card home-card" href="#alertes"><h3>Alertes</h3>
+          <p>Devis à relancer, poses qui dépassent, factures au-dessus de vos tarifs, anciens devis à revoir.</p></a>
+        <a class="card home-card" href="#factures"><h3>Factures fournisseurs</h3>
+          <p>Factures scannées vérifiées contre vos tarifs d'achat.</p></a>
+        <a class="card home-card" href="#comptabilite"><h3>Comptabilité</h3>
+          <p>Signé, facturé, encaissé, et les écritures à revoir avec le cabinet.</p></a>
+      </div>
     </section>
 
     <section id="view-tableau-de-bord" class="view" hidden>
       <h2>Tableau de bord</h2>
-      <p class="hint">Montants hors taxes, calculés sur le suivi des devis nettoyé et le planning des poses.
+      <p class="hint">Montants hors taxes, calculés sur votre suivi des devis et le planning des poses.
         Les définitions sont au survol de chaque indicateur.</p>
       <p id="dashboard-error" class="ko" hidden></p>
 
@@ -128,8 +137,8 @@
 
     <section id="view-alertes" class="view" hidden>
       <h2>Alertes</h2>
-      <p class="hint">Calculées à l'ouverture, à partir du suivi des devis, du planning des poses et des accords
-        fournisseurs du référentiel. Chaque alerte cite la donnée qui l'a déclenchée.</p>
+      <p class="hint">Calculées à l'ouverture, à partir du suivi des devis, du planning des poses, des factures
+        fournisseurs, des anciens devis et des accords fournisseurs. Chaque alerte cite la donnée qui l'a déclenchée.</p>
       <p id="alerts-error" class="ko" hidden></p>
       <p id="alerts-summary" class="meta"></p>
       <div id="alert-groups"></div>
@@ -137,9 +146,9 @@
 
     <section id="view-pre-devis" class="view" hidden>
       <h2>Pré-devis</h2>
-      <p class="hint">Collez ou dictez la note de visite. L'IA repère les ouvrages, les quantités et le contexte ;
-        les prix, la TVA et les majorations sont calculés par le code à partir du référentiel. Rien n'est envoyé :
-        vous corrigez la fiche, puis vous la validez.</p>
+      <p class="hint">Collez ou dictez la note de visite. Le copilote repère les ouvrages, les quantités et le
+        contexte ; les prix, la TVA et les majorations sont calculés d'après votre catalogue. Rien n'est envoyé au
+        client : vous corrigez la fiche, puis vous la validez.</p>
 
       <form id="note-form" class="card wide pq-form">
         <label for="note">Note de chantier</label>
@@ -170,7 +179,7 @@
         </fieldset>
         <div class="table-scroll">
           <table class="data" id="pq-lines">
-            <thead><tr><th>Ouvrage (note)</th><th>Produit du référentiel</th><th class="num">Qté</th>
+            <thead><tr><th>Ouvrage (note)</th><th>Produit du catalogue</th><th class="num">Qté</th>
               <th class="num">Fourniture HT</th><th class="num">Pose HT</th><th class="num">Total HT</th>
               <th class="num">TVA</th><th></th></tr></thead>
             <tbody></tbody>
@@ -196,18 +205,9 @@
 
     <section id="view-factures" class="view" hidden>
       <h2>Factures fournisseurs</h2>
-      <p class="hint">Factures scannées lues par un modèle de vision (VLM), puis contrôlées : totaux recalculés,
-        références comparées aux tarifs d'achat de Bruno, mentions manuscrites relevées. Une ligne facturée plus
-        de 5 % au-dessus du tarif est signalée.</p>
+      <p class="hint">Factures scannées vérifiées contre vos tarifs d'achat : totaux recalculés, mentions manuscrites
+        relevées. Une ligne facturée plus de 5 % au-dessus de votre tarif est signalée.</p>
       <p id="invoices-error" class="ko" hidden></p>
-
-      <section class="card wide">
-        <h3>VLM contre OCR classique</h3>
-        <p class="meta">Champs lus juste, comparés à une saisie manuelle des 6 factures.</p>
-        <div class="table-scroll">
-          <table class="data" id="readers-table"><thead></thead><tbody></tbody></table>
-        </div>
-      </section>
 
       <p id="invoices-summary" class="meta"></p>
       <div id="invoice-cards"></div>
@@ -244,9 +244,9 @@
     </section>
 
     <section id="view-question" class="view" hidden>
-      <h2>Question au référentiel</h2>
+      <h2>Poser une question</h2>
       <p class="hint">Produits, prix, temps de pose, TVA, mentions de devis, majorations, accords fournisseurs.
-        Les chiffres viennent du référentiel, jamais de l'IA.</p>
+        Les chiffres viennent de votre catalogue et des règles enregistrées ; chaque réponse cite ses sources.</p>
 
       <form id="ask-form" class="card wide">
         <label for="question">Votre question</label>
@@ -280,7 +280,6 @@
         <ul id="answer-warnings" class="warnings"></ul>
         <h4>Sources</h4>
         <ul id="answer-sources" class="sources"></ul>
-        <p id="answer-meta" class="meta"></p>
       </section>
     </section>
   </main>
