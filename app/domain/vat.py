@@ -20,7 +20,7 @@ STANDARD_RATE = RATES[STANDARD_RULE]
 USAGES = {"residential", "professional"}
 
 WARNING_CERTIFICATE = "Taux réduit : attestation TVA du client à obtenir avant facturation."
-WARNING_SW = "Facteur solaire Sw ≥ 0,3 non renseigné dans le référentiel : à vérifier."
+WARNING_SW = "Facteur solaire Sw ≥ 0,3 non renseigné dans votre catalogue : à vérifier."
 WARNING_NO_PERF = "Performance thermique non renseignée : éligibilité RGE non vérifiable."
 
 

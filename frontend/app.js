@@ -997,49 +997,88 @@ async function listPreQuotes() {
 }
 
 const DICTATION_ERRORS = {
-  "not-allowed": "Dictée impossible : autorisez le micro pour ce site.",
-  "no-speech": "Aucune parole entendue, réessayez.",
-  "audio-capture": "Aucun micro trouvé.",
-  network: "Dictée impossible sans connexion internet.",
+  NotAllowedError: "Dictée impossible : autorisez le micro pour ce site.",
+  NotFoundError: "Aucun micro trouvé.",
 };
+const DICTATION_FAILED = {
+  413: "Enregistrement trop long : dictez en plusieurs fois.",
+  415: "Format audio non pris en charge par ce navigateur.",
+  422: "Aucun son enregistré, réessayez.",
+  429: "Trop de dictées : réessayez dans une minute.",
+};
+// Seconds after which the recording stops by itself (keeps the upload well under the server limit).
+const DICTATION_MAX_SECONDS = 120;
 
 function setupDictation() {
   const button = document.getElementById("dictate");
   const statusNode = document.getElementById("dictate-status");
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!Recognition) {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
     button.disabled = true;
-    statusNode.textContent = "Dictée non disponible dans ce navigateur (Chrome ou Edge requis).";
+    statusNode.textContent = "Dictée non disponible dans ce navigateur.";
     return;
   }
-  const recognition = new Recognition();
-  recognition.lang = "fr-FR";
-  recognition.continuous = true;
-  recognition.interimResults = false;
-  let listening = false;
-  recognition.addEventListener("result", (event) => {
-    const note = document.getElementById("note");
-    for (let i = event.resultIndex; i < event.results.length; i += 1) {
-      if (event.results[i].isFinal) note.value = `${note.value}${note.value ? " " : ""}${event.results[i][0].transcript.trim()}`;
-    }
-  });
-  recognition.addEventListener("end", () => {
-    listening = false;
+  let recorder = null;
+  let timer = null;
+
+  const reset = () => {
+    recorder = null;
+    clearTimeout(timer);
+    button.disabled = false;
     button.textContent = "🎤 Dicter";
-    statusNode.textContent = "";
-  });
-  recognition.addEventListener("error", (event) => {
-    statusNode.textContent = DICTATION_ERRORS[event.error] || "Dictée interrompue, réessayez.";
-  });
-  button.addEventListener("click", () => {
-    if (listening) {
-      recognition.stop();
+  };
+
+  const transcribe = async (blob) => {
+    button.disabled = true;
+    statusNode.textContent = "Transcription…";
+    let response;
+    try {
+      response = await fetch("/api/transcription", {
+        method: "POST", headers: { "Content-Type": blob.type || "audio/webm" }, body: blob,
+      });
+    } catch {
+      statusNode.textContent = UNREACHABLE;
       return;
     }
-    listening = true;
+    if (!response.ok) {
+      statusNode.textContent = DICTATION_FAILED[response.status] || "Transcription indisponible, réessayez.";
+      return;
+    }
+    const { text } = await response.json();
+    if (!text) {
+      statusNode.textContent = "Aucune parole reconnue, réessayez.";
+      return;
+    }
+    const note = document.getElementById("note");
+    note.value = `${note.value}${note.value ? " " : ""}${text}`;
+    statusNode.textContent = "Texte ajouté à la note : relisez-le avant de préparer la fiche.";
+  };
+
+  button.addEventListener("click", async () => {
+    if (recorder) {
+      recorder.stop();
+      return;
+    }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (error) {
+      statusNode.textContent = DICTATION_ERRORS[error.name] || "Micro indisponible.";
+      return;
+    }
+    const chunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.addEventListener("dataavailable", (event) => { if (event.data.size) chunks.push(event.data); });
+    recorder.addEventListener("stop", async () => {
+      stream.getTracks().forEach((track) => track.stop());
+      const type = recorder.mimeType;
+      reset();
+      await transcribe(new Blob(chunks, { type }));
+      button.disabled = false;
+    });
+    recorder.start();
+    timer = setTimeout(() => recorder?.stop(), DICTATION_MAX_SECONDS * 1000);
     button.textContent = "⏹ Arrêter";
-    statusNode.textContent = "Parlez : la transcription s'ajoute à la note.";
-    recognition.start();
+    statusNode.textContent = "Parlez, puis cliquez sur Arrêter : le texte s'ajoutera à la note.";
   });
 }
 

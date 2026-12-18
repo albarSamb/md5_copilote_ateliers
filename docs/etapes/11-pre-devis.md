@@ -54,9 +54,14 @@ La table `pre_devis` (note, saisie et chiffrage en JSON, totaux, statut, modèle
 
 ## Dictée
 
-Le bouton « Dicter » utilise la reconnaissance vocale du navigateur (Web Speech API, `fr-FR`, Chrome ou Edge) : la transcription s'ajoute à la note. Aucun fichier audio n'est envoyé au serveur.
+Le bouton « Dicter » enregistre le micro dans le navigateur (MediaRecorder, 2 min au plus) ; « Arrêter » envoie l'audio à `POST /api/transcription`, qui le transmet à Whisper (`whisper-large-v3-turbo` chez Groq, même clé, langue française) ; le texte s'ajoute à la note, que Bruno relit avant de préparer la fiche.
 
-La transcription par Whisper via Groq (`POST /api/transcription`) n'est pas faite, faute de temps.
+- Route protégée par la session ; audio brut seulement (webm, ogg, mp4, mpeg, wav : sinon 415), 5 Mo au plus (413), vide refusé (422), 10 dictées par minute et par client (429), panne du service : 503 « Transcription indisponible. ».
+- Délai de 60 s par appel, 2 nouvelles tentatives sur erreur serveur ou réseau.
+- Tests : `tests/test_transcription.py` (19, client avec transport simulé, route avec un faux transcripteur).
+- Essai réel le 18/12/2026 : phrase synthétisée par la voix française de Windows, transcrite en 0,5 s ; les noms propres prononcés par la voix de synthèse sont mal reconnus (« Madame N'Bian » pour Nguyen) : relire reste nécessaire.
+
+Première version (remplacée le 18/12/2026) : reconnaissance vocale du navigateur (Web Speech API), peu fiable à l'usage : rien n'était transcrit.
 
 ## Chronométrage sur les 4 notes
 
