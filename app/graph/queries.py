@@ -3,6 +3,7 @@
 from typing import Protocol
 
 from app.config import get_settings
+from app.domain.text import search_words
 from app.graph.neo4j_client import get_driver
 
 _PRODUCT_FIELDS = """
@@ -14,15 +15,13 @@ p.taux_horaire_ht AS hourly_rate_ht, p.perf_valeur AS perf_value,
 p.perf_indicateur AS perf_indicator, p.source AS source
 """
 
+# Word-by-word search on the normalized text stored by the loader; best matches first.
 SEARCH_PRODUCTS = f"""
 MATCH (p:Produit)-[:APPARTIENT_A]->(c:Categorie), (p)-[:FOURNI_PAR]->(f:Fournisseur)
-WHERE $q = ''
-   OR toLower(p.ref) CONTAINS toLower($q)
-   OR toLower(p.designation) CONTAINS toLower($q)
-   OR toLower(c.nom) CONTAINS toLower($q)
-   OR toLower(f.nom) CONTAINS toLower($q)
-RETURN {_PRODUCT_FIELDS}
-ORDER BY p.ref
+WITH p, c, f, size([w IN $words WHERE coalesce(p.texte_recherche, '') CONTAINS w]) AS score
+WHERE size($words) = 0 OR score > 0
+RETURN {_PRODUCT_FIELDS}, score AS match_score
+ORDER BY score DESC, p.ref
 LIMIT $limit
 """
 
@@ -46,11 +45,30 @@ ORDER BY f.nom
 """
 
 
+LIST_VAT_RULES = """
+MATCH (r:RegleTVA)
+OPTIONAL MATCH (r)-[:S_APPLIQUE_A]->(c:Categorie)
+WITH r, collect(c.nom) AS categories
+RETURN r.code AS code, r.libelle AS label, r.condition AS condition, r.seuil AS threshold,
+       r.taux AS rate, r.mention AS mention, r.source AS source, categories
+ORDER BY r.code
+"""
+
+LIST_SURCHARGES = """
+MATCH (m:Majoration)
+RETURN m.code AS code, m.libelle AS label, m.condition AS condition,
+       m.pct_temps_pose AS install_time_pct, m.mention AS mention, m.source AS source
+ORDER BY m.code
+"""
+
+
 class CatalogRepository(Protocol):
     def search_products(self, query: str, limit: int) -> list[dict]: ...
     def get_product(self, ref: str) -> dict | None: ...
     def get_vat_rule(self, code: str) -> dict | None: ...
     def list_agreements(self) -> list[dict]: ...
+    def list_vat_rules(self) -> list[dict]: ...
+    def list_surcharges(self) -> list[dict]: ...
 
 
 class Neo4jCatalogRepository:
@@ -63,7 +81,7 @@ class Neo4jCatalogRepository:
         return [record.data() for record in result.records]
 
     def search_products(self, query: str, limit: int) -> list[dict]:
-        return self._records(SEARCH_PRODUCTS, q=query.strip(), limit=limit)
+        return self._records(SEARCH_PRODUCTS, words=search_words(query), limit=limit)
 
     def get_product(self, ref: str) -> dict | None:
         records = self._records(GET_PRODUCT, ref=ref.strip())
@@ -79,3 +97,9 @@ class Neo4jCatalogRepository:
             # Neo4j returns its own Date type: convert to a Python date.
             record["end_date"] = record["end_date"].to_native()
         return records
+
+    def list_vat_rules(self) -> list[dict]:
+        return self._records(LIST_VAT_RULES)
+
+    def list_surcharges(self) -> list[dict]:
+        return self._records(LIST_SURCHARGES)

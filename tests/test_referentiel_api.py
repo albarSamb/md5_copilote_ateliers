@@ -36,9 +36,40 @@ PRODUCTS = [
     _product("AGENC-DRESSING-10", "Agencement sur mesure", None, None, "Atelier Michel (Fabrication)"),
 ]
 RULES = {
-    code: {"code": code, "label": f"Libellé {code}", "rate": rate, "mention": f"Mention {code}", "source": f"Source {code}"}
-    for code, rate in [("RGE-VOLET-04", 5.5), ("TVA-RENO-STD-05", 10.0), ("TVA-NEUF-AGENC-06", 20.0)]
+    code: {
+        "code": code,
+        "label": f"Libellé {code}",
+        "condition": f"Condition {code}",
+        "threshold": threshold,
+        "rate": rate,
+        "mention": f"Mention {code}",
+        "source": f"Source {code}",
+        "categories": categories,
+    }
+    for code, rate, threshold, categories in [
+        ("RGE-VOLET-04", 5.5, "Delta R > 0.22 m²K/W", ["Volets Roulants"]),
+        ("TVA-RENO-STD-05", 10.0, "Non requis", []),
+        ("TVA-NEUF-AGENC-06", 20.0, "Non applicable", ["Agencement sur mesure"]),
+    ]
 }
+SURCHARGES = [
+    {
+        "code": "MAJ-CHNT-ACCES-08",
+        "label": "Majoration Étage sans Ascenseur",
+        "condition": "Chantier à partir du 2ème étage sans ascenseur",
+        "install_time_pct": 15.0,
+        "mention": "Supplément logistique (+15% temps MO)",
+        "source": "Conditions Générales FFB / CAPEB",
+    },
+    {
+        "code": "MAJ-CHNT-DEPOSE-07",
+        "label": "Majoration Dépose Totale",
+        "condition": "Dépose intégrale de l'ancien dormant",
+        "install_time_pct": 25.0,
+        "mention": "Dépose complète (+25% temps MO)",
+        "source": "DTU 36.5",
+    },
+]
 AGREEMENTS = [
     {"supplier": "K-Line", "active": True, "discount_pct": 8.0, "end_date": date(2026, 12, 31)},
     {"supplier": "Millet Portes & Fenêtres", "active": False, "discount_pct": 0.0, "end_date": date(2026, 6, 30)},
@@ -63,6 +94,12 @@ class FakeRepository:
 
     def list_agreements(self):
         return AGREEMENTS
+
+    def list_vat_rules(self):
+        return list(self.rules.values())
+
+    def list_surcharges(self):
+        return SURCHARGES
 
 
 class DownRepository:

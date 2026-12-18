@@ -10,9 +10,9 @@
   <aside class="sidebar">
     <h1>Ateliers Michel</h1>
     <nav>
-      <a class="active" href="#">Accueil</a>
+      <a href="#accueil" data-view="accueil">Accueil</a>
       <span class="soon">Tableau de bord</span>
-      <span class="soon">Question au référentiel</span>
+      <a href="#question" data-view="question">Question au référentiel</a>
       <span class="soon">Alertes</span>
       <span class="soon">Pré-devis</span>
     </nav>
@@ -20,14 +20,57 @@
   </aside>
 
   <main>
-    <h2>Copilote d'atelier</h2>
-    <p>Version en construction. Les modules arrivent étape par étape.</p>
+    <section id="view-accueil" class="view">
+      <h2>Copilote d'atelier</h2>
+      <p>Version en construction. Les modules arrivent étape par étape.</p>
 
-    <section class="card">
-      <h3>État des services</h3>
-      <ul id="health">
-        <li>Vérification en cours… (le premier chargement peut prendre une minute)</li>
-      </ul>
+      <section class="card">
+        <h3>État des services</h3>
+        <ul id="health">
+          <li>Vérification en cours… (le premier chargement peut prendre une minute)</li>
+        </ul>
+      </section>
+    </section>
+
+    <section id="view-question" class="view" hidden>
+      <h2>Question au référentiel</h2>
+      <p class="hint">Produits, prix, temps de pose, TVA, mentions de devis, majorations, accords fournisseurs.
+        Les chiffres viennent du référentiel, jamais de l'IA.</p>
+
+      <form id="ask-form" class="card wide">
+        <label for="question">Votre question</label>
+        <textarea id="question" maxlength="500" rows="3" required
+          placeholder="Ex. : Quelle TVA pour le volet roulant solaire Bubendorff ?"></textarea>
+        <div class="examples" id="examples"></div>
+
+        <fieldset>
+          <legend>Chantier (utile pour la TVA)</legend>
+          <label>Logement achevé depuis plus de 2 ans ?
+            <select id="dwelling">
+              <option value="">Non précisé</option>
+              <option value="true">Oui</option>
+              <option value="false">Non</option>
+            </select>
+          </label>
+          <label>Type de local
+            <select id="usage">
+              <option value="">Non précisé</option>
+              <option value="residential">Habitation</option>
+              <option value="professional">Local professionnel</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <button type="submit" id="ask-button">Demander</button>
+      </form>
+
+      <section id="answer" class="card wide" hidden>
+        <div id="answer-text" class="answer-text"></div>
+        <ul id="answer-warnings" class="warnings"></ul>
+        <h4>Sources</h4>
+        <ul id="answer-sources" class="sources"></ul>
+        <p id="answer-meta" class="meta"></p>
+      </section>
     </section>
   </main>
 

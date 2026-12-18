@@ -40,6 +40,7 @@ Mettre en ligne dès le départ une application minimale, pour ne pas découvrir
 3. Variables : `DATABASE_URL` (**Internal** URL), `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `NEO4J_DATABASE`, `PYTHON_VERSION=3.13.2`.
 4. Health Check Path : vide (`/api/health` renvoie 503 si Neo4j est en pause, ce qui ferait redémarrer le service en boucle).
 5. GitHub : **Settings > Secrets and variables > Actions > Variables > Repository variables**, créer `APP_URL` = URL Render sans `/` final. Puis **Actions > keepalive > Run workflow**.
+6. Depuis l'étape 3 : `GROQ_API_KEY` et `KEEPALIVE_TOKEN` dans les variables Render, et le même `KEEPALIVE_TOKEN` en **secret** GitHub (*Secrets* et non *Variables*) ; le keep-alive refuse tout appel sans ce jeton.
 
 ## Tests
 

@@ -1,7 +1,13 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import api, app
-from app.routers.health import get_heartbeat_writer, get_neo4j_probe, get_postgres_probe
+from app.routers.health import (
+    get_heartbeat_writer,
+    get_keepalive_token,
+    get_neo4j_probe,
+    get_postgres_probe,
+)
 
 client = TestClient(app)
 
@@ -33,10 +39,18 @@ def test_health_degraded_when_a_service_is_down():
     assert response.json() == {"postgres": True, "neo4j": False, "status": "degraded"}
 
 
-def test_keepalive_returns_heartbeat_timestamp():
-    api.dependency_overrides[get_heartbeat_writer] = lambda: (lambda: "2026-12-17T10:00:00Z")
+TOKEN = "test-token"
 
-    response = client.post("/api/keepalive")
+
+def _keepalive_configured(writer=lambda: "2026-12-17T10:00:00Z", token=TOKEN) -> None:
+    api.dependency_overrides[get_heartbeat_writer] = lambda: writer
+    api.dependency_overrides[get_keepalive_token] = lambda: token
+
+
+def test_keepalive_returns_heartbeat_timestamp():
+    _keepalive_configured()
+
+    response = client.post("/api/keepalive", headers={"X-Keepalive-Token": TOKEN})
 
     assert response.status_code == 200
     assert response.json() == {"heartbeat_at": "2026-12-17T10:00:00Z"}
@@ -46,12 +60,36 @@ def test_keepalive_returns_503_when_neo4j_fails():
     def failing_writer() -> str:
         raise RuntimeError("Neo4j is not configured")
 
-    api.dependency_overrides[get_heartbeat_writer] = lambda: failing_writer
+    _keepalive_configured(writer=failing_writer)
 
-    response = client.post("/api/keepalive")
+    response = client.post("/api/keepalive", headers={"X-Keepalive-Token": TOKEN})
 
     assert response.status_code == 503
     assert response.json() == {"detail": "Neo4j indisponible"}
+
+
+@pytest.mark.parametrize("headers", [{}, {"X-Keepalive-Token": "wrong"}, {"X-Keepalive-Token": ""}])
+def test_keepalive_rejects_missing_or_wrong_token(headers):
+    written = []
+    _keepalive_configured(writer=lambda: written.append(1) or "x")
+
+    response = client.post("/api/keepalive", headers=headers)
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Jeton invalide"}
+    assert written == []
+
+
+@pytest.mark.parametrize("server_token", [None, ""])
+def test_keepalive_fails_closed_when_server_token_is_not_configured(server_token):
+    written = []
+    _keepalive_configured(writer=lambda: written.append(1) or "x", token=server_token)
+
+    response = client.post("/api/keepalive", headers={"X-Keepalive-Token": ""})
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Keep-alive non configuré"}
+    assert written == []
 
 
 def test_keepalive_rejects_get():
