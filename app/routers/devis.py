@@ -29,12 +29,12 @@ def get_quote_repository() -> SqlQuoteRepository:
     return SqlQuoteRepository(engine)
 
 
-def _call(fn: Callable, *args):
+def run_query(fn: Callable, *args):
     try:
         return fn(*args)
     except SQLAlchemyError:
         # Also covers tables not created yet: the quotes have not been loaded.
-        logger.exception("Quote query failed")
+        logger.exception("SQL query failed")
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=DATABASE_UNAVAILABLE)
 
 
@@ -52,11 +52,11 @@ def list_quotes(
     if date_from and date_to and date_from > date_to:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail="date_from doit précéder date_to")
     filters = QuoteFilters(status=status_filter, client=client, date_from=date_from, date_to=date_to)
-    total, items = _call(repository.list_quotes, filters, limit, offset)
+    total, items = run_query(repository.list_quotes, filters, limit, offset)
     return QuoteListOut(total=total, items=items)
 
 
 @router.get("/qualite", response_model=QuoteQualityOut)
 def quality_report(repository: SqlQuoteRepository = Depends(get_quote_repository)) -> QuoteQualityOut:
     """Cleaning report: anomalies per code and rows of the sheet that did not become a quote."""
-    return QuoteQualityOut(**_call(repository.quality_report))
+    return QuoteQualityOut(**run_query(repository.quality_report))
