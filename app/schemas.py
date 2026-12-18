@@ -89,3 +89,56 @@ class AgreementOut(BaseModel):
     discount_pct: float
     end_date: date
     in_force: bool
+
+
+class QuoteLineOut(BaseModel):
+    position: int
+    designation: str
+    tariff_ref: str | None
+
+
+class QuoteOut(BaseModel):
+    number: str
+    number_source: str
+    date: date | None
+    date_source: str | None
+    client: str
+    client_kind: str
+    city: str | None
+    amount_ht: float | None
+    amount_source: str | None
+    vat_rate: float | None
+    vat_source: str | None
+    rge_mentioned: bool
+    status: str | None
+    status_source: str | None
+    reminders: int
+    remark: str | None
+    excel_row: int
+    lines: list[QuoteLineOut]
+    anomalies: list[str]
+
+
+class QuoteListOut(BaseModel):
+    total: int
+    items: list[QuoteOut]
+
+
+class AnomalyCountOut(BaseModel):
+    code: str
+    count: int
+    quotes: list[str]
+
+
+class ExcludedRowOut(BaseModel):
+    excel_row: int
+    number: str
+    kind: Literal["doublon", "rejet"]
+    reason: str
+
+
+class QuoteQualityOut(BaseModel):
+    quotes: int
+    quotes_without_anomaly: int
+    anomalies: list[AnomalyCountOut]
+    excluded_rows: list[ExcludedRowOut]
