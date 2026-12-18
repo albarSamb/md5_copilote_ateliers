@@ -35,7 +35,7 @@ flowchart LR
   end
 
   subgraph AURA["Neo4j Aura Free · Francfort"]
-    NEO[("Graphe du catalogue<br/>produits, fournisseurs, accords,<br/>règles TVA et RGE, majorations")]
+    NEO[("Graphe<br/>catalogue, accords, règles TVA et RGE,<br/>clients, devis, chantiers, factures")]
   end
 
   subgraph GROQ["Groq · modèles ouverts"]
@@ -89,10 +89,20 @@ flowchart LR
 
 - **Un seul service web** sert les écrans (`frontend/`) et l'API (`app/`, montée sur `/api`) : une seule URL, pas de CORS. Toutes les routes exigent la session de Bruno, sauf `/api/health`, `/api/keepalive` (son propre jeton) et la connexion.
 - **Postgres** garde ce qui vient des tableurs, de la comptabilité et des documents, après nettoyage. Chaque chargement remplace les tables en une transaction : le relancer ne duplique rien, et un échec laisse les données précédentes intactes.
-- **Neo4j** porte le catalogue et ses liens : produit, fournisseur, accord, règle de TVA, majoration. Le copilote y lit les faits ; le taux de TVA est décidé par le code (`app/domain/vat.py`), pas par le modèle.
+- **Neo4j** porte le catalogue et ses liens : produit, fournisseur, accord, règle de TVA, majoration. Le copilote y lit les faits ; le taux de TVA est décidé par le code (`app/domain/vat.py`), pas par le modèle. Les clients, devis, chantiers et factures de Bruno y sont reliés au catalogue (voir *Le graphe*).
 - **Le modèle de langage** ne fait que lire : il choisit des outils pour répondre à une question, ou transforme une note de visite en lignes structurées. Les prix, la TVA, les majorations et les totaux sont calculés par des fonctions pures testées.
 - **Les documents** (tableurs, export comptable, scans, PDF) sont lus en local par des scripts, avec une lecture à blanc (`--dry-run`) avant toute écriture. L'application déployée ne lit pas de fichier : elle sert ce qui a été chargé.
 - **GitHub Actions** lance la suite de tests à chaque push et PR, et réveille chaque jour la base graphe (Aura Free se met en pause après 72 h sans écriture).
+
+### Le graphe
+
+![Modèle du graphe](docs/img/graphe-modele.svg)
+
+Les articles que Bruno achète chez ses distributeurs (KPRO, FenêtrAlu, Menuiz'Ouest) sont reliés aux produits des fabricants du catalogue par une table de correspondance validée avec lui. Le graphe répond alors à des questions qui traversent les données ([étape 12](docs/etapes/12-graphe-complet.md), [exemple autour d'un client](docs/img/graphe-exemple-client.svg)) :
+
+- quels devis ouverts reposent sur un accord fournisseur qui finit bientôt (49 devis au 18/12/2026, accords au 31/12) ;
+- quels articles sont facturés au-dessus du tarif, et sur quels chantiers ils sont posés ;
+- quelles poses ont pris plus de temps que prévu, par chantier et par article.
 
 ### Choix techniques
 
@@ -147,12 +157,15 @@ python -m scripts.load_invoices --dry-run     # factures lues, contrôlées cont
 python -m scripts.load_invoices
 python -m scripts.load_old_quotes --dry-run   # vieux devis PDF
 python -m scripts.load_old_quotes
+python -m scripts.load_graph_links --dry-run  # relier clients, devis, chantiers et factures au catalogue (en dernier)
+python -m scripts.load_graph_links
+python -m scripts.load_graph_links --queries  # les 3 requêtes transverses, en lecture seule
 ```
 
 ### Tests et évaluation
 
 ```bash
-python -m pytest                 # 743 tests, données fictives et doublures, sans réseau
+python -m pytest                 # 789 tests, données fictives et doublures, sans réseau
 python -m eval.run_eval          # 10 questions : copilote contre tableur dans le prompt (appels LLM)
 python -m eval.time_pre_quotes   # chronométrage des 4 notes de chantier (appels LLM)
 ```
@@ -170,7 +183,7 @@ La même suite tourne dans GitHub Actions (`.github/workflows/tests.yml`) à cha
 - **Comptabilité** : aucune facture ne correspond à un devis du suivi ; signé et facturé ne se comparent que par client.
 - **Compte unique**, sans réinitialisation du mot de passe ; limites de débit en mémoire (une seule instance).
 - **Écrans** sans tests automatiques : vérifiés à la main dans le navigateur.
-- **Graphe** : les devis, poses et factures ne sont pas reliés aux produits dans Neo4j (#12, non fait).
+- **Graphe** : les requêtes transverses se lancent par script, elles ne sont pas encore affichées à Bruno ; deux de ses articles (FEN-ALU-1V, VB-BOIS) n'ont pas d'équivalent au catalogue.
 
 ## Étapes
 
@@ -189,6 +202,7 @@ Une issue GitHub par étape, une branche par issue, une PR vers `develop`, puis 
 | 9 | Factures scannées, VLM contre OCR (`/api/factures`) | [docs/etapes/09-factures-scannees.md](docs/etapes/09-factures-scannees.md) |
 | 10 | Vieux devis PDF (`/api/devis-anciens`) | [docs/etapes/10-vieux-devis.md](docs/etapes/10-vieux-devis.md) |
 | 11 | Pré-devis depuis une note de chantier (`/api/pre-devis`) | [docs/etapes/11-pre-devis.md](docs/etapes/11-pre-devis.md) |
+| 12 | Graphe complet : clients, devis, chantiers, factures reliés au catalogue | [docs/etapes/12-graphe-complet.md](docs/etapes/12-graphe-complet.md) |
 | #37 | Connexion : compte unique de Bruno (`/api/auth/*`) | [docs/etapes/37-authentification.md](docs/etapes/37-authentification.md) |
 | #40 | Tests automatiques dans GitHub Actions | `.github/workflows/tests.yml` |
 | #43 | Écrans sans vocabulaire technique | `frontend/` |
