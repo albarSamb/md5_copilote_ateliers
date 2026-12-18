@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,7 +17,23 @@ class Settings(BaseSettings):
     neo4j_database: str = "neo4j"
 
     groq_api_key: str | None = None
-    llm_model: str | None = None
+    llm_model: str = "openai/gpt-oss-120b"
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+
+    # Shared secret expected by POST /api/keepalive (also a GitHub Actions secret).
+    keepalive_token: str | None = None
+
+    # Protect the LLM quota: questions per minute, per client and for the whole service.
+    ask_limit_per_client: int = 5
+    ask_limit_global: int = 15
+
+    # An empty line such as "LLM_MODEL=" in .env must mean "use the default", not "".
+    @field_validator("llm_model", "llm_base_url", "keepalive_token", "groq_api_key", mode="before")
+    @classmethod
+    def _blank_is_default(cls, value: object, info: ValidationInfo) -> object:
+        if isinstance(value, str) and not value.strip():
+            return cls.model_fields[info.field_name].default
+        return value
 
 
 @lru_cache

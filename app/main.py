@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.graph.neo4j_client import close_driver
-from app.routers import health
+from app.routers import ask, health, referentiel
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -15,6 +15,8 @@ FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 # API errors (404/405) instead of falling through to the static front-end.
 api = FastAPI(title="Copilote Ateliers Michel", version="0.1.0")
 api.include_router(health.router)
+api.include_router(referentiel.router)
+api.include_router(ask.router)
 
 
 @asynccontextmanager

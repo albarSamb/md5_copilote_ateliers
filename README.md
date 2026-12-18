@@ -12,7 +12,7 @@ Navigateur ──> Render (1 service web)
                  └── /api     FastAPI (app/)
                                 ├── Postgres Render : devis, compta, poses
                                 ├── Neo4j Aura : référentiel (produits, fournisseurs, règles RGE/TVA, accords)
-                                └── LLM Groq (à partir de l'étape 3)
+                                └── LLM Groq (openai/gpt-oss-120b) : agent à outils, /api/ask
 ```
 
 ## Démarrage rapide
@@ -26,10 +26,17 @@ uvicorn app.main:app --reload
 python -m pytest
 ```
 
-Les données du pack ne sont pas versionnées : les placer dans `data/raw/` pour lancer les scripts de chargement (étapes suivantes).
+Les données du pack ne sont pas versionnées : les placer dans `data/raw/`, puis charger le référentiel dans Neo4j :
+
+```bash
+python -m scripts.load_graph --dry-run   # lecture et validation seules
+python -m scripts.load_graph             # écriture dans Neo4j (relançable sans doublon)
+```
 
 ## Étapes
 
 | # | Étape | Doc |
 | --- | --- | --- |
 | 1 | Squelette et déploiement | [docs/etapes/01-squelette-deploiement.md](docs/etapes/01-squelette-deploiement.md) |
+| 2 | Graphe du référentiel et TVA | [docs/etapes/02-graphe-referentiel.md](docs/etapes/02-graphe-referentiel.md) |
+| 3 | Copilote : question au référentiel (`/api/ask`) | [docs/etapes/03-agent-ask.md](docs/etapes/03-agent-ask.md) |
