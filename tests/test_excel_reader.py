@@ -27,6 +27,36 @@ def test_read_sheet_returns_rows_keyed_by_header_and_skips_blank_rows(workbook_p
     ]
 
 
+def test_read_sheet_reads_a_lower_header_row_and_numbers_rows(tmp_path):
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Suivi"
+    sheet.append(["Bandeau", None])
+    sheet.append(["N°", "montant"])
+    sheet.append(["D1", 100])
+    sheet.append([None, None])
+    sheet.append(["D2", 200])
+    path = tmp_path / "suivi.xlsx"
+    workbook.save(path)
+
+    rows = read_sheet(path, "Suivi", header_row=2, row_number_key="ligne_excel")
+
+    assert rows == [
+        {"ligne_excel": 3, "N°": "D1", "montant": 100},
+        {"ligne_excel": 5, "N°": "D2", "montant": 200},
+    ]
+
+
+def test_read_sheet_rejects_invalid_header_row(workbook_path):
+    with pytest.raises(ValueError):
+        read_sheet(workbook_path, "Grille", header_row=0)
+
+
+def test_read_sheet_rejects_row_number_key_clashing_with_a_column(workbook_path):
+    with pytest.raises(ValueError):
+        read_sheet(workbook_path, "Grille", row_number_key="Ref_Produit")
+
+
 def test_read_sheet_rejects_unknown_sheet(workbook_path):
     with pytest.raises(ValueError):
         read_sheet(workbook_path, "Absente")
