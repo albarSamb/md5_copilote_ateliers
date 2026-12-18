@@ -10,6 +10,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from app.domain.agreements import agreement_in_force
 from app.domain.catalog import Agreement
+from app.domain.old_quotes import REDUCED_FOR_NON_PRIVATE, REDUCED_WITHOUT_CERTIFICATE
 
 AGREEMENT_NOTICE_DAYS = 30
 QUOTE_FOLLOW_UP_DAYS = 10
@@ -35,6 +36,8 @@ RULE_LABELS = {
     INSTALL_OVERRUN: f"Poses dépassant le prévu de plus de {OVERRUN_RATIO * 100:.0f} %",
     MISSING_ACTUAL_HOURS: "Poses passées sans heures réelles saisies",
     INVOICE_ABOVE_TARIFF: "Factures fournisseurs au-dessus du tarif de plus de 5 %",
+    REDUCED_WITHOUT_CERTIFICATE: "Anciens devis à 5,5 % sans attestation de TVA réduite",
+    REDUCED_FOR_NON_PRIVATE: "Anciens devis à TVA réduite pour un client non particulier",
 }
 
 STATUS_LABELS = {"envoye": "envoyé", "relance": "relancé", "en_attente": "en attente", "signe": "signé",
@@ -79,6 +82,17 @@ class InvoicePriceFacts:
     number: str | None
     supplier: str | None
     date: date | None
+    detail: str
+
+
+@dataclass(frozen=True)
+class OldQuoteVatFacts:
+    """A reduced-VAT anomaly of a stored old PDF quote (rules in app/domain/old_quotes.py)."""
+
+    rule: str
+    file_name: str
+    number: str | None
+    client: str | None
     detail: str
 
 
@@ -211,3 +225,14 @@ def invoice_price_alerts(anomalies: list[InvoicePriceFacts]) -> list[Alert]:
             {"file": a.file_id, "supplier": a.supplier, "date": a.date.isoformat() if a.date else None},
         ))
     return alerts
+
+
+def old_quote_vat_alerts(anomalies: list[OldQuoteVatFacts]) -> list[Alert]:
+    """One alert per reduced-VAT anomaly found on an old PDF quote, in the order given."""
+    return [
+        Alert(a.rule, a.number or a.file_name,
+              f"Ancien devis {a.number or 'sans numéro'} ({a.client or 'client illisible'}, "
+              f"fichier « {a.file_name} ») : {a.detail}.",
+              {"file": a.file_name, "client": a.client})
+        for a in anomalies
+    ]

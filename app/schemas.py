@@ -333,6 +333,35 @@ class InvoicesOut(BaseModel):
     comparison: list[ReaderComparisonOut]
 
 
+class OldQuoteLineOut(BaseModel):
+    position: int
+    quantity: float | None
+    label: str
+    amount_ht: float | None
+
+
+class OldQuoteOut(BaseModel):
+    file_name: str
+    number: str | None
+    canonical_number: str | None
+    client: str | None
+    city: str | None
+    total_ht: float | None
+    vat_rate: float | None
+    vat: float | None
+    total_ttc: float | None
+    computed_total_ht: float
+    install_label: str | None
+    install_amount: float | None
+    certificate_missing: bool
+    lines: list[OldQuoteLineOut]
+    anomalies: list[InvoiceAnomalyOut]
+
+
+class OldQuotesOut(BaseModel):
+    quotes: list[OldQuoteOut]
+
+
 class PreQuoteCreate(BaseModel):
     note: str = Field(min_length=1, max_length=3000)
 

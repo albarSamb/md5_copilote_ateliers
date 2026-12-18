@@ -10,8 +10,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 
 from app.alert_queries import SqlAlertRepository
-from app.db_load import load_invoices, load_planning, load_quotes
+from app.db_load import load_invoices, load_old_quotes, load_planning, load_quotes
 from app.domain.invoices import Invoice, InvoiceLine, ReadInvoice, check_invoice
+from app.domain.old_quotes import OldQuote, OldQuoteLine, check_old_quote
 from app.domain.planning import clean_planning
 from app.domain.quotes import Tariff, clean_quotes
 from app.ingest.quotes import QuoteWorkbook
@@ -80,7 +81,8 @@ def test_alerts_are_grouped_by_rule_in_a_fixed_order(use):
     assert list(_counts(body).items()) == [
         ("accord_expire", 1), ("accord_bientot_expire", 1), ("devis_a_relancer", 3),
         ("tva_reduite_sans_rge", 0), ("pose_depassement", 2), ("pose_sans_heures_reelles", 1),
-        ("prix_facture_au_dessus_tarif", 0),
+        ("prix_facture_au_dessus_tarif", 0), ("tva_reduite_sans_attestation", 0),
+        ("tva_reduite_client_non_particulier", 0),
     ]
     assert body["total"] == 8
     groups = {group["rule"]: group for group in body["groups"]}
@@ -165,3 +167,25 @@ def test_invoice_billed_above_tariff_gives_an_alert(use, engine):
         "Facture FA0001 (KPRO Menuiseries) du 02/03/2026 : "
         "ligne 1 VB-BOIS : 53,10 € HT pour un tarif de 50,00 € (+6,2 %).")
     assert group["alerts"][0]["facts"] == {"file": "20260001", "supplier": "KPRO Menuiseries", "date": "2026-03-02"}
+
+
+def test_old_quotes_with_reduced_vat_give_alerts(use, engine):
+    use(FakeCatalog([]), quotes=[], installs=[])
+    line = (OldQuoteLine(Decimal("1"), "Porte", Decimal("1000.00")),)
+    town_hall = OldQuote("devis_Ville_1", "D2026-050", "Mairie de Saint-Sylvain", "Saint-Sylvain", line, None,
+                         None, Decimal("1000.00"), Decimal("10"), Decimal("100.00"), Decimal("1100.00"), False)
+    private = OldQuote("devis_Martin_2", "D2026-051", "M. Martin", "Angers", line, None, None,
+                       Decimal("1000.00"), Decimal("5.5"), Decimal("55.00"), Decimal("1055.00"), True)
+    load_old_quotes(engine, [(q, check_old_quote(q, [], [])) for q in (town_hall, private)])
+
+    body = client.get("/api/alertes").json()
+
+    groups = {g["rule"]: g for g in body["groups"]}
+    assert groups["tva_reduite_client_non_particulier"]["count"] == 1
+    assert groups["tva_reduite_client_non_particulier"]["alerts"][0]["message"] == (
+        "Ancien devis D2026-050 (Mairie de Saint-Sylvain, fichier « devis_Ville_1 ») : TVA 10 % pour "
+        "Mairie de Saint-Sylvain : client non particulier, 20 % attendus sauf local d'habitation.")
+    assert [a["ref"] for a in groups["tva_reduite_sans_attestation"]["alerts"]] == ["D2026-051"]
+    assert groups["tva_reduite_sans_attestation"]["alerts"][0]["facts"] == {
+        "file": "devis_Martin_2", "client": "M. Martin"}
+    assert body["total"] == 2
