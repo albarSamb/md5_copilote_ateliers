@@ -40,6 +40,7 @@ python -m scripts.load_accounting            # écriture dans Postgres (relança
 python -m eval.compare_invoices               # lecture des factures scannées, VLM contre OCR (appels Groq)
 python -m scripts.load_invoices --dry-run     # contrôle des factures lues contre les tarifs
 python -m scripts.load_invoices               # écriture dans Postgres (relançable, remplace le contenu)
+python -m eval.time_pre_quotes                # chronométrage des 4 notes de chantier (appels LLM)
 ```
 
 ## Étapes
@@ -55,3 +56,4 @@ python -m scripts.load_invoices               # écriture dans Postgres (relanç
 | 7 | Alertes (`/api/alertes`) | [docs/etapes/07-alertes-anomalies.md](docs/etapes/07-alertes-anomalies.md) |
 | 8 | Évaluation sur 10 questions (`python -m eval.run_eval`) | [docs/etapes/08-evaluation.md](docs/etapes/08-evaluation.md) |
 | 9 | Factures scannées, VLM contre OCR (`/api/factures`) | [docs/etapes/09-factures-scannees.md](docs/etapes/09-factures-scannees.md) |
+| 11 | Pré-devis depuis une note de chantier, validé par Bruno (`/api/pre-devis`) | [docs/etapes/11-pre-devis.md](docs/etapes/11-pre-devis.md) |

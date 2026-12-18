@@ -1,6 +1,6 @@
 """API input and output models."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, computed_field
@@ -331,3 +331,51 @@ class ReaderComparisonOut(BaseModel):
 class InvoicesOut(BaseModel):
     invoices: list[InvoiceOut]
     comparison: list[ReaderComparisonOut]
+
+
+class PreQuoteCreate(BaseModel):
+    note: str = Field(min_length=1, max_length=3000)
+
+
+class PreQuoteContextIn(BaseModel):
+    dwelling_over_2_years: bool | None = None
+    usage: Literal["residential", "professional"] | None = None
+    floor_without_lift: bool = False
+    full_removal: bool = False
+    city_centre: bool = False
+
+
+class PreQuoteLineIn(BaseModel):
+    description: str = Field(min_length=1, max_length=300)
+    ref: str | None = Field(default=None, max_length=50)
+    quantity: float | None = None
+
+
+class PreQuoteInput(BaseModel):
+    client: str | None = Field(default=None, max_length=200)
+    context: PreQuoteContextIn
+    lines: list[PreQuoteLineIn] = Field(default_factory=list, max_length=30)
+    questions: list[str] = Field(default_factory=list, max_length=30)
+
+
+class PreQuoteOut(BaseModel):
+    id: int
+    created_at: datetime
+    status: Literal["brouillon", "valide"]
+    client: str | None
+    note: str
+    input: PreQuoteInput
+    pricing: dict[str, Any]
+    model: str | None
+    duration_ms: int | None
+    validated_at: datetime | None
+
+
+class PreQuoteSummaryOut(BaseModel):
+    id: int
+    created_at: datetime
+    status: Literal["brouillon", "valide"]
+    client: str | None
+    total_ht: float | None
+    total_ttc: float | None
+    complete: bool
