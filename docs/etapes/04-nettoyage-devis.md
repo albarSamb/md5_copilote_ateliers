@@ -50,6 +50,17 @@ La colonne s'appelle donc `montant_ht`. À confirmer à l'étape #6 en rapprocha
 
 `python -m scripts.load_quotes --dry-run` lit et nettoie sans écrire ; sans l'option, il écrit dans la base de `DATABASE_URL`. Tables : `clients`, `devis`, `devis_lignes`, `devis_anomalies`, `devis_ecartes` (doublons écartés et lignes rejetées), `tarifs_perso`. Chaque chargement remplace leur contenu dans une seule transaction : relancer donne la même base, un échec laisse la précédente intacte.
 
+Modèle (clé primaire soulignée par son nom, `→` = clé étrangère) :
+
+| Table | Clé | Liens et cardinalités |
+| --- | --- | --- |
+| `clients` | `cle` (nom normalisé) | 1 client — N devis |
+| `devis` | `numero` (`D2026-NNN`) | `client_cle → clients` ; 1 devis — N lignes, 0..N anomalies |
+| `devis_lignes` | (`numero`, `position`) | `numero → devis` ; `ref_tarif` vers `tarifs_perso.ref` quand le libellé est reconnu (0..1) |
+| `devis_anomalies` | (`numero`, `code`) | `numero → devis` |
+| `devis_ecartes` | `ligne_excel` | indépendante : lignes du fichier non retenues, avec motif |
+| `tarifs_perso` | `ref` | 1 tarif — 0..N lignes de devis |
+
 Lecture à blanc du fichier réel :
 
 ```text
