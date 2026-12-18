@@ -121,7 +121,7 @@ def price_pre_quote(
     for position, line in enumerate(lines, start=1):
         if line.ref is None:
             line_warnings.append(
-                f"ligne {position} : aucun produit du référentiel ne correspond à « {line.description} »")
+                f"ligne {position} : aucun produit de votre catalogue ne correspond à « {line.description} »")
             priced.append(_unpriced(position, line))
             continue
         product = catalog.get(line.ref)
@@ -130,7 +130,7 @@ def price_pre_quote(
             priced.append(_unpriced(position, line))
             continue
         if None in (product.base_sale_price_ht, product.install_hours, product.hourly_rate_ht):
-            line_warnings.append(f"ligne {position} : prix ou temps de pose absent du référentiel pour {line.ref}")
+            line_warnings.append(f"ligne {position} : prix ou temps de pose absent de votre catalogue pour {line.ref}")
             priced.append(_unpriced(position, line, product))
             continue
 

@@ -22,8 +22,8 @@ from app.services import (
 )
 
 MAX_SEARCH_RESULTS = 10
-AGREEMENTS_SOURCE = "Accords_Fournisseurs (référentiel de Bruno)"
-CATALOG_SOURCE = "Grille_Tarifs_Fournisseurs (référentiel de Bruno)"
+AGREEMENTS_SOURCE = "Accords_Fournisseurs (catalogue de Bruno)"
+CATALOG_SOURCE = "Grille_Tarifs_Fournisseurs (catalogue de Bruno)"
 
 
 @dataclass(frozen=True)
