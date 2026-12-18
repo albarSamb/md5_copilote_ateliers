@@ -1,4 +1,5 @@
-"""SQL schema for the cleaned quotes, planning, accounting entries and supplier invoices, and their loading.
+"""SQL schema for the cleaned quotes, planning, accounting entries, supplier invoices and old PDF quotes,
+and their loading.
 
 The tables mirror the workbook: each load replaces their whole content in one transaction,
 so running it twice gives the same database and a failed load leaves the previous one intact.
@@ -22,6 +23,7 @@ from sqlalchemy.engine import Engine
 
 from app.domain.accounting import AccountingResult
 from app.domain.invoices import ReadInvoice
+from app.domain.old_quotes import OldQuote, OldQuoteCheck
 from app.domain.planning import PlanningResult
 from app.ingest.quotes import QuoteWorkbook
 
@@ -209,6 +211,44 @@ facture_comparaison = Table(
     Column("secondes_moy", Numeric(6, 2)),
 )
 
+# Step 10: old PDF quotes as printed, with the check result.
+devis_anciens = Table(
+    "devis_anciens",
+    metadata,
+    Column("fichier", String(60), primary_key=True),
+    Column("numero", String(30)),
+    Column("numero_canonique", String(20)),
+    Column("client", String(200)),
+    Column("ville", String(100)),
+    Column("total_ht", Numeric(12, 2)),
+    Column("taux_tva", Numeric(5, 2)),
+    Column("tva", Numeric(12, 2)),
+    Column("total_ttc", Numeric(12, 2)),
+    Column("total_ht_calcule", Numeric(12, 2), nullable=False),
+    Column("pose_libelle", String(200)),
+    Column("pose_montant", Numeric(12, 2)),
+    Column("attestation_manquante", Boolean, nullable=False),
+)
+
+devis_ancien_lignes = Table(
+    "devis_ancien_lignes",
+    metadata,
+    Column("fichier", String(60), ForeignKey("devis_anciens.fichier"), primary_key=True),
+    Column("position", Integer, primary_key=True),
+    Column("quantite", Numeric(10, 2)),
+    Column("designation", String(200), nullable=False),
+    Column("montant_ht", Numeric(12, 2)),
+)
+
+devis_ancien_anomalies = Table(
+    "devis_ancien_anomalies",
+    metadata,
+    Column("fichier", String(60), ForeignKey("devis_anciens.fichier"), primary_key=True),
+    Column("rang", Integer, primary_key=True),
+    Column("code", String(40), nullable=False),
+    Column("detail", Text, nullable=False),
+)
+
 NOTES_SEPARATOR = " | "
 
 # Children first, so deleting never breaks a foreign key.
@@ -216,6 +256,7 @@ _DELETE_ORDER = (devis_anomalies, devis_lignes, devis, clients, devis_ecartes, t
 _PLANNING_TABLES = (poses, poses_ecartees)
 _ACCOUNTING_TABLES = (ecriture_anomalies, ecritures, ecritures_rejetees)
 _INVOICE_TABLES = (facture_anomalies, facture_lignes, factures_fournisseurs, facture_comparaison)
+_OLD_QUOTE_TABLES = (devis_ancien_anomalies, devis_ancien_lignes, devis_anciens)
 
 
 def create_schema(engine: Engine) -> None:
@@ -399,3 +440,39 @@ def load_invoices(engine: Engine, invoices: list[ReadInvoice], comparison: list[
         ],
     }
     return _replace(engine, _INVOICE_TABLES, rows)
+
+
+def load_old_quotes(engine: Engine, checked: list[tuple[OldQuote, OldQuoteCheck]]) -> dict[str, int]:
+    """Replace the old quote tables with the read PDFs and their check results."""
+    rows = {
+        devis_anciens: [
+            {
+                "fichier": q.file_name,
+                "numero": q.number,
+                "numero_canonique": c.canonical_number,
+                "client": q.client,
+                "ville": q.city,
+                "total_ht": q.total_ht,
+                "taux_tva": q.vat_rate,
+                "tva": q.vat,
+                "total_ttc": q.total_ttc,
+                "total_ht_calcule": c.computed_total_ht,
+                "pose_libelle": q.install_label,
+                "pose_montant": q.install_amount,
+                "attestation_manquante": q.certificate_missing,
+            }
+            for q, c in checked
+        ],
+        devis_ancien_lignes: [
+            {"fichier": q.file_name, "position": position, "quantite": line.quantity,
+             "designation": line.label, "montant_ht": line.amount_ht}
+            for q, _ in checked
+            for position, line in enumerate(q.lines, start=1)
+        ],
+        devis_ancien_anomalies: [
+            {"fichier": q.file_name, "rang": rank, "code": a.code, "detail": a.detail}
+            for q, c in checked
+            for rank, a in enumerate(c.anomalies, start=1)
+        ],
+    }
+    return _replace(engine, _OLD_QUOTE_TABLES, rows)
