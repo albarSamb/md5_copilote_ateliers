@@ -415,5 +415,9 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=200)
 
 
+class TranscriptionOut(BaseModel):
+    text: str
+
+
 class SessionOut(BaseModel):
     user: str
