@@ -50,7 +50,7 @@ La colonne s'appelle donc `montant_ht`. À confirmer à l'étape #6 en rapprocha
 
 `python -m scripts.load_quotes --dry-run` lit et nettoie sans écrire ; sans l'option, il écrit dans la base de `DATABASE_URL`. Tables : `clients`, `devis`, `devis_lignes`, `devis_anomalies`, `devis_ecartes` (doublons écartés et lignes rejetées), `tarifs_perso`. Chaque chargement remplace leur contenu dans une seule transaction : relancer donne la même base, un échec laisse la précédente intacte.
 
-Modèle (clé primaire soulignée par son nom, `→` = clé étrangère) :
+Modèle (`→` = clé étrangère) :
 
 | Table | Clé | Liens et cardinalités |
 | --- | --- | --- |
