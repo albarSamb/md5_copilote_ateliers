@@ -117,4 +117,4 @@ def test_frontend_is_served_at_root():
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "Ateliers Michel" in response.text
+    assert "Atelier de Bruno" in response.text

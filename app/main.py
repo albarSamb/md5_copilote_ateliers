@@ -27,7 +27,7 @@ FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 # Separate sub-application so that unknown /api paths and wrong methods get JSON
 # API errors (404/405) instead of falling through to the static front-end.
 # No public API documentation: it would list every route (#37).
-api = FastAPI(title="Copilote Ateliers Michel", version="0.1.0", docs_url=None, redoc_url=None, openapi_url=None)
+api = FastAPI(title="Copilote de l'atelier de Bruno", version="0.1.0", docs_url=None, redoc_url=None, openapi_url=None)
 # Public: health, keep-alive (own token) and login.
 api.include_router(health.router)
 api.include_router(auth.router)
