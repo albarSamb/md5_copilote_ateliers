@@ -32,7 +32,7 @@ MISSING_CONTEXT_TEXT = (
     "Renseignez-les au-dessus de la question, puis reposez-la."
 )
 NO_CONCLUSION_TEXT = (
-    "Je n'ai pas pu conclure avec les informations du référentiel. Reformulez ou précisez la question."
+    "Je n'ai pas pu conclure avec les informations de votre catalogue. Reformulez ou précisez la question."
 )
 EMPTY_ANSWER_TEXT = "Je n'ai pas de réponse à proposer. Reformulez la question."
 

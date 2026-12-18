@@ -12,7 +12,7 @@ Application web pour Bruno, menuisier RGE près d'Angers : ses devis, ses chanti
 | Écran | Ce que Bruno y trouve | Preuve |
 | --- | --- | --- |
 | Tableau de bord | CA signé, devis en cours, taux de signature, chantiers de la semaine, heures de pose | indicateurs recalculés à la main ([étape 5](docs/etapes/05-tableau-de-bord.md)) |
-| Pré-devis | sa note de visite, collée ou dictée, devient une fiche chiffrée qu'il corrige puis valide | les 4 notes du pack lues en 2 à 25 s, contre environ 75 min pour un devis à la main ([étape 11](docs/etapes/11-pre-devis.md)) |
+| Pré-devis | sa note de visite, collée ou dictée (transcrite par Whisper), devient une fiche chiffrée qu'il corrige puis valide | les 4 notes du pack lues en 2 à 25 s, contre environ 75 min pour un devis à la main ([étape 11](docs/etapes/11-pre-devis.md)) |
 | Poser une question | TVA, prix, temps de pose, mentions obligatoires, majorations, accords fournisseurs, avec les sources | 9/10 réponses justes et sourcées ([étape 8](docs/etapes/08-evaluation.md)) |
 | Alertes | devis à relancer, poses qui dépassent, accords qui expirent, factures au-dessus du tarif, vieux devis à TVA réduite douteuse | 111 alertes, chacune cite la donnée qui l'a déclenchée ([étape 7](docs/etapes/07-alertes-anomalies.md)) |
 | Factures fournisseurs | les 6 factures scannées, vérifiées contre ses tarifs d'achat | lecture VLM 99/99 champs justes, contre 79/99 pour l'OCR ([étape 9](docs/etapes/09-factures-scannees.md)) |
@@ -40,6 +40,7 @@ flowchart LR
 
   subgraph GROQ["Groq · modèles ouverts"]
     LLM["gpt-oss-120b<br/>questions, lecture des notes"]
+    STT["whisper-large-v3-turbo<br/>dictée des notes"]
     VLM["qwen3.8-27b<br/>lecture des factures scannées"]
   end
 
@@ -63,6 +64,7 @@ flowchart LR
   WEB --> PG
   WEB --> NEO
   WEB -- "question, note de visite" --> LLM
+  WEB -- "dictée" --> STT
   XLS --> LOAD
   CSV --> LOAD
   PDF --> LOAD
@@ -78,7 +80,7 @@ flowchart LR
   classDef outil fill:#efeaf7,stroke:#6b4fa0,color:#14202b
   class BRUNO,LOGIN acces
   class WEB,PG,NEO heberg
-  class LLM,VLM ia
+  class LLM,VLM,STT ia
   class XLS,CSV,SCANS,PDF source
   class LOAD,CI,KEEP outil
 ```
@@ -133,9 +135,10 @@ uvicorn app.main:app --reload     # http://127.0.0.1:8000
 | `DATABASE_URL` | Postgres Render : URL externe en local, URL interne sur le service Render |
 | `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `NEO4J_DATABASE` | instance Neo4j Aura |
 | `GROQ_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | modèle de langage (par défaut Groq, `openai/gpt-oss-120b`) |
+| `STT_MODEL` | facultatif : modèle de la dictée (par défaut `whisper-large-v3-turbo`, même clé) |
 | `APP_USER`, `APP_PASSWORD_HASH`, `SESSION_SECRET` | compte de Bruno ; sans les trois, personne ne se connecte |
 | `KEEPALIVE_TOKEN` | jeton partagé avec l'Action de réveil quotidien |
-| `ASK_LIMIT_PER_CLIENT`, `ASK_LIMIT_GLOBAL`, `LOGIN_LIMIT_PER_CLIENT`, `SESSION_COOKIE_SECURE` | facultatifs : limites de débit, cookie en HTTP local |
+| `ASK_LIMIT_PER_CLIENT`, `ASK_LIMIT_GLOBAL`, `LOGIN_LIMIT_PER_CLIENT`, `TRANSCRIPTION_LIMIT_PER_CLIENT`, `SESSION_COOKIE_SECURE` | facultatifs : limites de débit, cookie en HTTP local |
 
 Les ports 5432 (Postgres) et 7687 (Neo4j) doivent être ouverts en sortie : certains réseaux les bloquent.
 
@@ -165,7 +168,7 @@ python -m scripts.load_graph_links --queries  # les 3 requêtes transverses, en 
 ### Tests et évaluation
 
 ```bash
-python -m pytest                 # 789 tests, données fictives et doublures, sans réseau
+python -m pytest                 # 808 tests, données fictives et doublures, sans réseau
 python -m eval.run_eval          # 10 questions : copilote contre tableur dans le prompt (appels LLM)
 python -m eval.time_pre_quotes   # chronométrage des 4 notes de chantier (appels LLM)
 ```

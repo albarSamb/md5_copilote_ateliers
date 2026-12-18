@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     groq_api_key: str | None = None
     llm_model: str = "openai/gpt-oss-120b"
     llm_base_url: str = "https://api.groq.com/openai/v1"
+    # Speech to text for the dictation of site notes (same API key and base URL).
+    stt_model: str = "whisper-large-v3-turbo"
+    transcription_limit_per_client: int = 10
 
     # Shared secret expected by POST /api/keepalive (also a GitHub Actions secret).
     keepalive_token: str | None = None
@@ -36,7 +39,7 @@ class Settings(BaseSettings):
     login_limit_per_client: int = 5
 
     # An empty line such as "LLM_MODEL=" in .env must mean "use the default", not "".
-    @field_validator("llm_model", "llm_base_url", "keepalive_token", "groq_api_key", "app_user",
+    @field_validator("llm_model", "llm_base_url", "stt_model", "keepalive_token", "groq_api_key", "app_user",
                      "app_password_hash", "session_secret", mode="before")
     @classmethod
     def _blank_is_default(cls, value: object, info: ValidationInfo) -> object:

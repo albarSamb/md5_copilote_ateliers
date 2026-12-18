@@ -19,6 +19,7 @@ from app.routers import (
     health,
     pre_devis,
     referentiel,
+    transcription,
 )
 from app.routers.auth import require_session
 
@@ -32,7 +33,9 @@ api = FastAPI(title="Copilote de l'atelier de Bruno", version="0.1.0", docs_url=
 api.include_router(health.router)
 api.include_router(auth.router)
 # Everything else needs Bruno's session.
-PROTECTED_ROUTERS = (referentiel, ask, devis, dashboard, compta, alertes, factures, devis_anciens, pre_devis)
+PROTECTED_ROUTERS = (
+    referentiel, ask, devis, dashboard, compta, alertes, factures, devis_anciens, pre_devis, transcription,
+)
 for module in PROTECTED_ROUTERS:
     api.include_router(module.router, dependencies=[Depends(require_session)])
 

@@ -134,7 +134,7 @@ def test_reduced_vat_warnings_are_listed_once():
     result = _price([_line("PVC-FEN-CONF-04"), _line("KL-FEN-ALU-01"), _line("VR-ELEC-SOMFY-09")])
 
     assert result.warnings == (
-        "Facteur solaire Sw ≥ 0,3 non renseigné dans le référentiel : à vérifier.",
+        "Facteur solaire Sw ≥ 0,3 non renseigné dans votre catalogue : à vérifier.",
         "Taux réduit : attestation TVA du client à obtenir avant facturation.",
     )
 
@@ -169,7 +169,7 @@ def test_line_without_product_is_kept_and_flagged():
     assert result.lines[0].total_ht is None
     assert result.lines[0].vat_rate is None
     assert result.total_ht == Decimal("545.00")
-    assert result.warnings[0] == "ligne 1 : aucun produit du référentiel ne correspond à « fenêtre cintrée »"
+    assert result.warnings[0] == "ligne 1 : aucun produit de votre catalogue ne correspond à « fenêtre cintrée »"
     assert result.complete is False
 
 
@@ -204,7 +204,7 @@ def test_product_without_price_in_referential_is_flagged():
 
     assert result.lines[0].unit_price_ht is None
     assert result.lines[0].total_ht is None
-    assert result.warnings[0] == "ligne 1 : prix ou temps de pose absent du référentiel pour SANS-PRIX-99"
+    assert result.warnings[0] == "ligne 1 : prix ou temps de pose absent de votre catalogue pour SANS-PRIX-99"
 
 
 def test_no_line_gives_an_empty_incomplete_pre_quote():
