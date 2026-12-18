@@ -408,3 +408,12 @@ class PreQuoteSummaryOut(BaseModel):
     total_ht: float | None
     total_ttc: float | None
     complete: bool
+
+
+class LoginRequest(BaseModel):
+    user: str = Field(min_length=1, max_length=100)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class SessionOut(BaseModel):
+    user: str

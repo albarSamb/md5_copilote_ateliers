@@ -8,8 +8,8 @@ Application web qui aide Bruno, menuisier RGE (cas et données fictifs, exercice
 
 ```
 Navigateur ──> Render (1 service web)
-                 ├── /        front HTML/JS (frontend/)
-                 └── /api     FastAPI (app/)
+                 ├── /        front HTML/JS (frontend/), page de connexion
+                 └── /api     FastAPI (app/), session de Bruno exigée sauf /api/health, /api/keepalive, /api/auth/*
                                 ├── Postgres Render : devis, compta, poses
                                 ├── Neo4j Aura : référentiel (produits, fournisseurs, règles RGE/TVA, accords)
                                 └── LLM Groq (openai/gpt-oss-120b) : agent à outils, /api/ask
@@ -22,6 +22,7 @@ python -m venv .venv
 .venv/Scripts/activate
 pip install -r requirements-dev.txt
 cp .env.example .env    # remplir les valeurs
+python -m scripts.hash_password   # haché du mot de passe de Bruno, à mettre dans APP_PASSWORD_HASH
 uvicorn app.main:app --reload
 python -m pytest
 ```
@@ -60,3 +61,4 @@ python -m eval.time_pre_quotes                # chronométrage des 4 notes de ch
 | 9 | Factures scannées, VLM contre OCR (`/api/factures`) | [docs/etapes/09-factures-scannees.md](docs/etapes/09-factures-scannees.md) |
 | 10 | Vieux devis PDF contrôlés contre le suivi et les tarifs (`/api/devis-anciens`) | [docs/etapes/10-vieux-devis.md](docs/etapes/10-vieux-devis.md) |
 | 11 | Pré-devis depuis une note de chantier, validé par Bruno (`/api/pre-devis`) | [docs/etapes/11-pre-devis.md](docs/etapes/11-pre-devis.md) |
+| #37 | Authentification : compte unique de Bruno (`/api/auth/*`) | [docs/etapes/37-authentification.md](docs/etapes/37-authentification.md) |

@@ -22,6 +22,93 @@ const ERROR_MESSAGES = {
   503: "Service momentanément indisponible (IA ou graphe). Réessayez dans un instant.",
 };
 
+// ---------- Connexion ----------
+
+// Any 401 from the API (expired or missing session) brings back the login screen.
+const nativeFetch = window.fetch.bind(window);
+window.fetch = async (...args) => {
+  const response = await nativeFetch(...args);
+  if (response.status === 401 && !String(args[0]).startsWith("/api/auth/login")) showLogin();
+  return response;
+};
+
+function showLogin(message) {
+  document.getElementById("login").hidden = false;
+  document.getElementById("logout").hidden = true;
+  const error = document.getElementById("login-error");
+  error.hidden = !message;
+  error.textContent = message || "";
+  document.getElementById("login-user").focus();
+}
+
+async function login(event) {
+  event.preventDefault();
+  const button = document.getElementById("login-button");
+  button.disabled = true;
+  hidePassword();
+  try {
+    const response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        user: document.getElementById("login-user").value,
+        password: document.getElementById("login-password").value,
+      }),
+    });
+    if (response.ok) {
+      location.reload();
+      return;
+    }
+    const data = await response.json().catch(() => ({}));
+    showLogin(typeof data.detail === "string" ? data.detail : "Connexion impossible, réessayez.");
+  } catch (error) {
+    showLogin("Serveur injoignable, réessayez dans un instant.");
+    console.error(error);
+  } finally {
+    document.getElementById("login-password").value = "";
+    button.disabled = false;
+  }
+}
+
+async function logout() {
+  await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+  location.reload();
+}
+
+function togglePassword() {
+  const input = document.getElementById("login-password");
+  const button = document.getElementById("toggle-password");
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  button.setAttribute("aria-pressed", String(show));
+  button.setAttribute("aria-label", show ? "Masquer le mot de passe" : "Afficher le mot de passe");
+  button.querySelector(".eye-open").toggleAttribute("hidden", show);
+  button.querySelector(".eye-closed").toggleAttribute("hidden", !show);
+  input.focus();
+}
+
+function hidePassword() {
+  if (document.getElementById("login-password").type === "text") togglePassword();
+}
+
+function setupLogin() {
+  document.getElementById("login-form").addEventListener("submit", login);
+  document.getElementById("toggle-password").addEventListener("click", togglePassword);
+  document.getElementById("logout").addEventListener("click", logout);
+}
+
+async function startSession() {
+  const response = await fetch("/api/auth/me").catch(() => null);
+  if (!response) {
+    showLogin("Serveur injoignable, réessayez dans un instant.");
+    return;
+  }
+  if (!response.ok) return; // 401: the login screen is already shown.
+  document.getElementById("logout").hidden = false;
+  onViewChange();
+  showHealth();
+}
+
 // ---------- Navigation ----------
 
 function showView() {
@@ -1052,8 +1139,9 @@ function onViewChange() {
 }
 
 window.addEventListener("hashchange", onViewChange);
-onViewChange();
-showHealth();
+showView();
+setupLogin();
 setupQuestion();
 setupDashboard();
 setupPreQuote();
+startSession();
