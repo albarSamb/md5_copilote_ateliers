@@ -5,6 +5,7 @@
 Application web pour Bruno, menuisier RGE près d'Angers : ses devis, ses chantiers, ses factures fournisseurs et ses questions du quotidien au même endroit. Elle reprend le prototype n8n du CMO5 et le rend utilisable au quotidien.
 
 - **En ligne** : https://md5-copilote-ateliers.onrender.com (accès réservé au compte de Bruno)
+- **Vidéo de démonstration** (8 min, sans son, textes à l'écran) : https://drive.google.com/file/d/1AkGjPqD0l4wakvHIRacaZExHzt3LXD9E/view
 - **Cas et données fictifs**, exercice pédagogique MD5 Data & IA (HETIC).
 
 ## Ce que fait l'application
