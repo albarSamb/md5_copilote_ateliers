@@ -1,4 +1,4 @@
-"""SQL schema for the cleaned quotes, and their loading.
+"""SQL schema for the cleaned quotes and installation planning, and their loading.
 
 The tables mirror the workbook: each load replaces their whole content in one transaction,
 so running it twice gives the same database and a failed load leaves the previous one intact.
@@ -20,6 +20,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import Engine
 
+from app.domain.planning import PlanningResult
 from app.ingest.quotes import QuoteWorkbook
 
 metadata = MetaData()
@@ -92,8 +93,39 @@ tarifs_perso = Table(
     Column("maj_source", String(50)),
 )
 
+# Installation planning. Not linked to `clients` by a foreign key: a planned client may have no quote.
+poses = Table(
+    "poses",
+    metadata,
+    Column("ligne_excel", Integer, primary_key=True),
+    Column("semaine", Integer, nullable=False),
+    Column("jour", Integer, nullable=False),
+    Column("date_pose", Date, nullable=False, index=True),
+    Column("jour_source", String(20), nullable=False),
+    Column("equipe", Text, nullable=False),
+    Column("equipe_source", String(100), nullable=False),
+    Column("client_cle", String(200), nullable=False),
+    Column("client_nom", String(200), nullable=False),
+    Column("ville", String(100)),
+    Column("ouvrage", String(200)),
+    Column("ref_tarif", String(50)),
+    Column("heures_prevues", Numeric(6, 2), nullable=False),
+    Column("heures_reelles", Numeric(6, 2)),
+    Column("note", Text),
+)
+
+poses_ecartees = Table(
+    "poses_ecartees",
+    metadata,
+    Column("ligne_excel", Integer, primary_key=True),
+    Column("motif", Text, nullable=False),
+)
+
+TEAM_SEPARATOR = " + "
+
 # Children first, so deleting never breaks a foreign key.
 _DELETE_ORDER = (devis_anomalies, devis_lignes, devis, clients, devis_ecartes, tarifs_perso)
+_PLANNING_TABLES = (poses, poses_ecartees)
 
 
 def create_schema(engine: Engine) -> None:
@@ -160,14 +192,45 @@ def _rows(workbook: QuoteWorkbook) -> dict[Table, list[dict]]:
     }
 
 
-def load_quotes(engine: Engine, workbook: QuoteWorkbook) -> dict[str, int]:
-    """Replace the quote tables with ``workbook``; return the number of rows written per table."""
+def _replace(engine: Engine, delete_order: tuple[Table, ...], rows: dict[Table, list[dict]]) -> dict[str, int]:
     create_schema(engine)
-    rows = _rows(workbook)
     with engine.begin() as connection:
-        for table in _DELETE_ORDER:
+        for table in delete_order:
             connection.execute(delete(table))
-        for table in reversed(_DELETE_ORDER):
+        for table in reversed(delete_order):
             if rows[table]:
                 connection.execute(insert(table), rows[table])
-    return {table.name: len(rows[table]) for table in reversed(_DELETE_ORDER)}
+    return {table.name: len(rows[table]) for table in reversed(delete_order)}
+
+
+def load_quotes(engine: Engine, workbook: QuoteWorkbook) -> dict[str, int]:
+    """Replace the quote tables with ``workbook``; return the number of rows written per table."""
+    return _replace(engine, _DELETE_ORDER, _rows(workbook))
+
+
+def load_planning(engine: Engine, planning: PlanningResult) -> dict[str, int]:
+    """Replace the planning tables with ``planning``; return the number of rows written per table."""
+    rows = {
+        poses: [
+            {
+                "ligne_excel": i.excel_row,
+                "semaine": i.week,
+                "jour": i.weekday,
+                "date_pose": i.install_date,
+                "jour_source": i.day_source,
+                "equipe": TEAM_SEPARATOR.join(i.team),
+                "equipe_source": i.team_source,
+                "client_cle": i.client.key,
+                "client_nom": i.client.name,
+                "ville": i.city,
+                "ouvrage": i.work,
+                "ref_tarif": i.tariff_ref,
+                "heures_prevues": i.planned_hours,
+                "heures_reelles": i.actual_hours,
+                "note": i.note,
+            }
+            for i in planning.installs
+        ],
+        poses_ecartees: [{"ligne_excel": r.excel_row, "motif": r.reason} for r in planning.rejected],
+    }
+    return _replace(engine, _PLANNING_TABLES, rows)

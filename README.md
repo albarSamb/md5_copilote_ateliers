@@ -33,6 +33,8 @@ python -m scripts.load_graph --dry-run   # lecture et validation seules
 python -m scripts.load_graph             # écriture dans Neo4j (relançable sans doublon)
 python -m scripts.load_quotes --dry-run  # nettoyage du suivi des devis et rapport
 python -m scripts.load_quotes            # écriture dans Postgres (relançable, remplace le contenu)
+python -m scripts.load_planning --dry-run  # nettoyage du planning des poses et rapport
+python -m scripts.load_planning            # écriture dans Postgres (relançable, remplace le contenu)
 ```
 
 ## Étapes
@@ -43,3 +45,4 @@ python -m scripts.load_quotes            # écriture dans Postgres (relançable,
 | 2 | Graphe du référentiel et TVA | [docs/etapes/02-graphe-referentiel.md](docs/etapes/02-graphe-referentiel.md) |
 | 3 | Copilote : question au référentiel (`/api/ask`) | [docs/etapes/03-agent-ask.md](docs/etapes/03-agent-ask.md) |
 | 4 | Nettoyage du suivi des devis (`/api/devis`) | [docs/etapes/04-nettoyage-devis.md](docs/etapes/04-nettoyage-devis.md) |
+| 5 | Tableau de bord et planning des poses (`/api/dashboard/*`) | [docs/etapes/05-tableau-de-bord.md](docs/etapes/05-tableau-de-bord.md) |
