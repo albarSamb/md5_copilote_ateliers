@@ -11,7 +11,7 @@ from app.llm.client import LLMClient
 MAX_QUESTION_LENGTH = 500
 MAX_TOOL_ROUNDS = 4
 
-SYSTEM_PROMPT = """Tu es le copilote de Bruno, menuisier RGE (Ateliers Michel, près d'Angers).
+SYSTEM_PROMPT = """Tu es le copilote de Bruno, menuisier RGE près d'Angers.
 Réponds en français, de façon courte et concrète.
 
 Règles :

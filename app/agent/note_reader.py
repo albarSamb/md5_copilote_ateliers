@@ -18,7 +18,7 @@ from app.llm.client import LLMClient
 MAX_NOTE_CHARS = 3000
 CATALOG_LIMIT = 200
 
-NOTE_PROMPT = """Tu lis une note de visite de chantier d'un menuisier (Ateliers Michel) pour préparer un pré-devis.
+NOTE_PROMPT = """Tu lis une note de visite de chantier d'un menuisier pour préparer un pré-devis.
 Tu ne calcules aucun prix, aucune TVA, aucune majoration : le code s'en charge.
 
 Produits du référentiel (référence | catégorie | fournisseur | désignation | dimensions) :

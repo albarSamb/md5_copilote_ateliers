@@ -39,7 +39,7 @@ DEFAULT_BASELINE_MODEL = "openai/gpt-oss-120b"
 MAX_QUESTIONS_BYTES = 100_000
 BASELINE_PREFIX = "tableur"
 
-BASELINE_PROMPT = """Tu es le copilote de Bruno, menuisier RGE (Ateliers Michel, près d'Angers).
+BASELINE_PROMPT = """Tu es le copilote de Bruno, menuisier RGE près d'Angers.
 Réponds en français, de façon courte et concrète, uniquement à partir du tableur ci-dessous.
 Cite la référence du produit, le code de la règle ou le nom du fournisseur sur lequel tu t'appuies.
 Date du jour : {today}.
