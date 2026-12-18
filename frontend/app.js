@@ -1,5 +1,3 @@
-const SERVICE_LABELS = { postgres: "Base SQL (Postgres)", neo4j: "Graphe (Neo4j)" };
-
 const SOURCE_KINDS = {
   regle_tva: "Règle",
   catalogue: "Catalogue",
@@ -16,10 +14,12 @@ const EXAMPLES = [
   "Quelle mention obligatoire pour une porte d'entrée RGE ?",
 ];
 
+const UNAVAILABLE = "Données momentanément indisponibles, réessayez dans un instant.";
+const UNREACHABLE = "Serveur injoignable, réessayez dans un instant.";
+
 const ERROR_MESSAGES = {
   422: "Question invalide (vide ou trop longue).",
   429: "Trop de questions d'affilée : réessayez dans une minute.",
-  503: "Service momentanément indisponible (IA ou graphe). Réessayez dans un instant.",
 };
 
 // ---------- Connexion ----------
@@ -106,7 +106,6 @@ async function startSession() {
   if (!response.ok) return; // 401: the login screen is already shown.
   document.getElementById("logout").hidden = false;
   onViewChange();
-  showHealth();
 }
 
 // ---------- Navigation ----------
@@ -119,28 +118,6 @@ function showView() {
   document.querySelectorAll("nav a").forEach((link) => {
     link.classList.toggle("active", link.dataset.view === view);
   });
-}
-
-// ---------- Accueil ----------
-
-async function showHealth() {
-  const list = document.getElementById("health");
-  try {
-    // 503 still carries a JSON body describing each service.
-    const response = await fetch("/api/health");
-    const data = await response.json();
-    list.innerHTML = "";
-    for (const [key, label] of Object.entries(SERVICE_LABELS)) {
-      const item = document.createElement("li");
-      const up = data[key] === true;
-      item.className = up ? "ok" : "ko";
-      item.textContent = `${up ? "●" : "○"} ${label} : ${up ? "disponible" : "indisponible"}`;
-      list.appendChild(item);
-    }
-  } catch (error) {
-    list.innerHTML = '<li class="ko">API injoignable</li>';
-    console.error(error);
-  }
 }
 
 // ---------- Question au référentiel ----------
@@ -167,7 +144,7 @@ function sourceItem(source) {
   const item = document.createElement("li");
   const head = document.createElement("span");
   head.className = "source-head";
-  head.textContent = `${SOURCE_KINDS[source.kind] || source.kind} · ${source.ref}`;
+  head.textContent = SOURCE_KINDS[source.kind] || "Source";
   item.appendChild(head);
   item.appendChild(document.createTextNode(` — ${source.label}`));
   if (source.detail) {
@@ -206,7 +183,7 @@ function showAnswer(data) {
   } else {
     const notice = data.missing_context.length
       ? "Précisez le chantier dans les champs en rouge, puis reposez la question."
-      : "Aucune source : réponse non appuyée sur le référentiel.";
+      : "Aucune source : cette réponse ne s'appuie ni sur votre catalogue ni sur les règles enregistrées.";
     listItems(sources, [notice], (text) => {
       const item = document.createElement("li");
       item.className = "ko";
@@ -214,9 +191,6 @@ function showAnswer(data) {
       return item;
     });
   }
-  const tools = data.tool_calls.map((call) => call.name).join(", ") || "aucun";
-  document.getElementById("answer-meta").textContent =
-    `Modèle ${data.model} · ${(data.latency_ms / 1000).toFixed(1)} s · ${data.tokens} tokens · outils : ${tools}`;
   highlightMissing(data.missing_context);
 }
 
@@ -224,7 +198,6 @@ function showError(message) {
   renderText(document.getElementById("answer-text"), message);
   document.getElementById("answer-warnings").replaceChildren();
   document.getElementById("answer-sources").replaceChildren();
-  document.getElementById("answer-meta").textContent = "";
 }
 
 async function ask(event) {
@@ -243,10 +216,10 @@ async function ask(event) {
     if (response.ok) {
       showAnswer(await response.json());
     } else {
-      showError(ERROR_MESSAGES[response.status] || `Erreur ${response.status}.`);
+      showError(ERROR_MESSAGES[response.status] || UNAVAILABLE);
     }
   } catch (error) {
-    showError("API injoignable.");
+    showError(UNREACHABLE);
     console.error(error);
   } finally {
     button.disabled = false;
@@ -324,10 +297,13 @@ function localDate(iso) {
 }
 
 async function getJson(url) {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(response.status === 503 ? "Base de données indisponible." : `Erreur ${response.status}.`);
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    throw new Error(UNREACHABLE);
   }
+  if (!response.ok) throw new Error(UNAVAILABLE);
   return response.json();
 }
 
@@ -573,7 +549,7 @@ async function loadDashboard() {
   const failure = results.find((result) => result.status === "rejected");
   if (failure) {
     dashboard.loaded = false;
-    showDashboardError(`${failure.reason.message} Rechargez la page dans un instant.`);
+    showDashboardError(failure.reason.message);
   }
 }
 
@@ -688,13 +664,14 @@ async function loadAccounting() {
   const failure = results.find((result) => result.status === "rejected");
   if (failure) {
     accounting.loaded = false;
-    showAccountingError(`${failure.reason.message} Rechargez la page dans un instant.`);
+    showAccountingError(failure.reason.message);
   }
 }
 
 // ---------- Alertes ----------
 
-const SOURCE_LABELS = { graphe: "le graphe (accords fournisseurs)" };
+// What is missing when a data source cannot be read, in Bruno's words.
+const SOURCE_NOTICES = { graphe: "Les accords fournisseurs n'ont pas pu être vérifiés : leurs alertes manquent." };
 const OPEN_GROUP_MAX = 10; // longer lists start folded
 const alertsView = { loaded: false };
 
@@ -708,7 +685,9 @@ function alertGroup(group) {
     const list = el("ul");
     list.append(...group.alerts.map((alert) => {
       const item = el("li", alert.message);
-      item.append(" ", el("span", `(${alert.ref})`, "ref"));
+      // Install alerts point to a row of the planning workbook: say so.
+      const ref = /^ligne \d+$/.test(alert.ref) ? `${alert.ref} du planning` : alert.ref;
+      item.append(" ", el("span", `(${ref})`, "ref"));
       return item;
     }));
     card.append(list);
@@ -725,21 +704,21 @@ async function loadAlerts() {
   error.hidden = true;
   try {
     const data = await getJson("/api/alertes");
-    const missing = data.unavailable_sources.map((source) => SOURCE_LABELS[source] || source);
+    const notices = data.unavailable_sources.map((source) => SOURCE_NOTICES[source]
+      || "Une partie des données n'a pas pu être lue : certaines alertes manquent.");
     document.getElementById("alerts-summary").textContent =
       `${data.total} alertes au ${dateFormat.format(localDate(data.date))}.`
-      + (missing.length ? ` Source injoignable : ${missing.join(", ")} ; ses alertes manquent.` : "");
+      + (notices.length ? ` ${notices.join(" ")}` : "");
     document.getElementById("alert-groups").replaceChildren(...data.groups.map(alertGroup));
   } catch (failure) {
     alertsView.loaded = false;
-    error.textContent = `${failure.message} Rechargez la page dans un instant.`;
+    error.textContent = failure.message;
     error.hidden = false;
   }
 }
 
 // ---------- Factures fournisseurs ----------
 
-const READER_LABELS = { vlm: "VLM (modèle de vision)", ocr: "OCR classique" };
 const INVOICE_ANOMALY_LABELS = {
   prix_au_dessus_tarif: "prix au-dessus du tarif",
   reference_inconnue: "référence inconnue",
@@ -758,24 +737,6 @@ const invoicesView = { loaded: false };
 
 function money(value) {
   return value === null || value === undefined ? "—" : cents.format(value);
-}
-
-function showReaders(comparison) {
-  const table = document.getElementById("readers-table");
-  const families = comparison.length ? comparison[0].families.map((f) => f.family) : [];
-  const headRow = el("tr");
-  headRow.append(el("th", "Lecteur"), el("th", "Total", "num"),
-    ...families.map((name) => el("th", name, "num")), el("th", "Temps moyen", "num"));
-  table.tHead.replaceChildren(headRow);
-  table.tBodies[0].replaceChildren(...comparison.map((reader) => {
-    const row = el("tr");
-    row.append(el("td", READER_LABELS[reader.reader] || reader.reader),
-      el("td", `${reader.correct}/${reader.fields}`, "num"),
-      ...reader.families.map((f) => el("td", `${f.correct}/${f.fields}`, f.correct < f.fields ? "num ko" : "num")),
-      el("td", reader.mean_seconds === null ? "—" : `${reader.mean_seconds.toFixed(1).replace(".", ",")} s`,
-        "num"));
-    return row;
-  }));
 }
 
 function invoiceLineRow(line) {
@@ -804,7 +765,7 @@ function invoiceCard(invoice) {
   const table = el("table", null, "data");
   const head = el("thead");
   const headRow = el("tr");
-  ["Réf.", "Désignation", "Qté", "PU HT", "Total HT", "Tarif Bruno", "Écart"].forEach((title, index) => {
+  ["Réf.", "Désignation", "Qté", "PU HT", "Total HT", "Votre tarif", "Écart"].forEach((title, index) => {
     headRow.append(el("th", title, index >= 2 ? "num" : undefined));
   });
   head.append(headRow);
@@ -815,9 +776,9 @@ function invoiceCard(invoice) {
   wrap.append(table);
   card.append(wrap);
   card.append(el("p",
-    `Total HT lu ${money(invoice.total_ht)}, recalculé ${money(invoice.computed_total_ht)} · `
-    + `TVA ${invoice.vat_rate === null ? "—" : `${invoice.vat_rate} %`} ${money(invoice.vat)} · `
-    + `fichier scan_…${invoice.file_id}`, "meta"));
+    `Total HT imprimé ${money(invoice.total_ht)}, recalculé ${money(invoice.computed_total_ht)} · `
+    + `TVA ${invoice.vat_rate === null ? "—" : `${String(invoice.vat_rate).replace(".", ",")} %`} ${money(invoice.vat)}`,
+    "meta"));
   if (invoice.anomalies.length) {
     const list = el("ul");
     list.append(...invoice.anomalies.map((a) => el("li",
@@ -836,16 +797,14 @@ async function loadInvoices() {
   error.hidden = true;
   try {
     const data = await getJson("/api/factures");
-    showReaders(data.comparison);
     const flagged = data.invoices.filter((invoice) => invoice.anomalies.length).length;
-    const reader = data.invoices.length ? READER_LABELS[data.invoices[0].reader] || data.invoices[0].reader : "";
     document.getElementById("invoices-summary").textContent = data.invoices.length
-      ? `${data.invoices.length} factures lues par ${reader}, ${flagged} à vérifier.`
-      : "Aucune facture chargée.";
+      ? `${data.invoices.length} factures vérifiées contre vos tarifs d'achat, ${flagged} à vérifier.`
+      : "Aucune facture pour l'instant.";
     document.getElementById("invoice-cards").replaceChildren(...data.invoices.map(invoiceCard));
   } catch (failure) {
     invoicesView.loaded = false;
-    error.textContent = `${failure.message} Rechargez la page dans un instant.`;
+    error.textContent = failure.message;
     error.hidden = false;
   }
 }
@@ -856,13 +815,19 @@ const preQuote = { products: [], current: null, listed: false };
 const USAGE_LABELS = { residential: "habitation", professional: "local professionnel" };
 
 async function sendJson(url, method, body) {
-  const response = await fetch(url, {
-    method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined,
-  });
+  let response;
+  try {
+    response = await fetch(url, {
+      method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (error) {
+    throw new Error(UNREACHABLE);
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const detail = typeof data.detail === "string" ? data.detail : "Saisie invalide.";
-    throw new Error(response.status === 503 && !data.detail ? "Service indisponible." : detail);
+    // Server-side failures (503) carry technical details: show the plain message instead.
+    if (response.status >= 503) throw new Error(UNAVAILABLE);
+    throw new Error(typeof data.detail === "string" ? data.detail : "Saisie invalide.");
   }
   return data;
 }
@@ -970,9 +935,9 @@ function showSheet(quote) {
   validate.hidden = locked;
   validate.title = p.complete ? "" : "Complétez produits, quantités et contexte, puis recalculez.";
   document.getElementById("pq-print").hidden = !locked;
-  const seconds = quote.duration_ms === null ? "" : ` en ${(quote.duration_ms / 1000).toFixed(1).replace(".", ",")} s`;
+  const seconds = quote.duration_ms === null ? "" : `Fiche préparée en ${(quote.duration_ms / 1000).toFixed(1).replace(".", ",")} s · `;
   document.getElementById("pq-meta").textContent =
-    `Lu par ${quote.model || "le modèle"}${seconds} · prix, TVA et majorations calculés par le code (référentiel).`;
+    `${seconds}prix, TVA et majorations calculés d'après votre catalogue.`;
   showPreQuoteError("pq-error", "");
 }
 
@@ -1031,6 +996,13 @@ async function listPreQuotes() {
   }));
 }
 
+const DICTATION_ERRORS = {
+  "not-allowed": "Dictée impossible : autorisez le micro pour ce site.",
+  "no-speech": "Aucune parole entendue, réessayez.",
+  "audio-capture": "Aucun micro trouvé.",
+  network: "Dictée impossible sans connexion internet.",
+};
+
 function setupDictation() {
   const button = document.getElementById("dictate");
   const statusNode = document.getElementById("dictate-status");
@@ -1057,7 +1029,7 @@ function setupDictation() {
     statusNode.textContent = "";
   });
   recognition.addEventListener("error", (event) => {
-    statusNode.textContent = `Dictée interrompue (${event.error}).`;
+    statusNode.textContent = DICTATION_ERRORS[event.error] || "Dictée interrompue, réessayez.";
   });
   button.addEventListener("click", () => {
     if (listening) {
