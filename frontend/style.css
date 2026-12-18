@@ -77,7 +77,11 @@ main { flex: 1; padding: 32px; }
 .kpi-value { font-size: 1.5rem; font-weight: 600; margin: 4px 0; }
 .kpi-detail { font-size: 0.85rem; color: #52606d; }
 
-#view-tableau-de-bord .card.wide { max-width: 1100px; }
+#view-tableau-de-bord .card.wide, #view-comptabilite .card.wide { max-width: 1100px; }
+#view-comptabilite .hint { max-width: 1100px; }
+.card .kpis .kpi { background: #faf9f6; }
+#quality-groups details { margin-bottom: 8px; }
+#quality-groups summary { color: #14202b; }
 .chart { position: relative; }
 .chart svg { width: 100%; height: auto; display: block; }
 .chart .grid { stroke: #ebe8e1; stroke-width: 1; }

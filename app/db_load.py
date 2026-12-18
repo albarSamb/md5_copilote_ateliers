@@ -1,4 +1,4 @@
-"""SQL schema for the cleaned quotes and installation planning, and their loading.
+"""SQL schema for the cleaned quotes, installation planning and accounting entries, and their loading.
 
 The tables mirror the workbook: each load replaces their whole content in one transaction,
 so running it twice gives the same database and a failed load leaves the previous one intact.
@@ -20,6 +20,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import Engine
 
+from app.domain.accounting import AccountingResult
 from app.domain.planning import PlanningResult
 from app.ingest.quotes import QuoteWorkbook
 
@@ -123,9 +124,41 @@ poses_ecartees = Table(
 
 TEAM_SEPARATOR = " + "
 
+# Accountant's export. Inconsistent entries are kept, with their anomalies.
+ecritures = Table(
+    "ecritures",
+    metadata,
+    Column("ligne", Integer, primary_key=True),
+    Column("journal", String(2), nullable=False, index=True),
+    Column("date_ecriture", Date, nullable=False),
+    Column("compte", String(10), nullable=False),
+    Column("compte_lib", String(100)),
+    Column("piece", String(50)),
+    Column("libelle", String(200), nullable=False),
+    Column("debit", Numeric(12, 2)),
+    Column("credit", Numeric(12, 2)),
+    Column("client_cle", String(200)),
+    Column("client_nom", String(200)),
+)
+
+ecriture_anomalies = Table(
+    "ecriture_anomalies",
+    metadata,
+    Column("ligne", Integer, ForeignKey("ecritures.ligne"), primary_key=True),
+    Column("code", String(30), primary_key=True),
+)
+
+ecritures_rejetees = Table(
+    "ecritures_rejetees",
+    metadata,
+    Column("ligne", Integer, primary_key=True),
+    Column("motif", Text, nullable=False),
+)
+
 # Children first, so deleting never breaks a foreign key.
 _DELETE_ORDER = (devis_anomalies, devis_lignes, devis, clients, devis_ecartes, tarifs_perso)
 _PLANNING_TABLES = (poses, poses_ecartees)
+_ACCOUNTING_TABLES = (ecriture_anomalies, ecritures, ecritures_rejetees)
 
 
 def create_schema(engine: Engine) -> None:
@@ -234,3 +267,29 @@ def load_planning(engine: Engine, planning: PlanningResult) -> dict[str, int]:
         poses_ecartees: [{"ligne_excel": r.excel_row, "motif": r.reason} for r in planning.rejected],
     }
     return _replace(engine, _PLANNING_TABLES, rows)
+
+
+def load_accounting(engine: Engine, accounting: AccountingResult) -> dict[str, int]:
+    """Replace the accounting tables with ``accounting``; return the number of rows written per table."""
+    entries = accounting.entries
+    rows = {
+        ecritures: [
+            {
+                "ligne": e.line,
+                "journal": e.journal,
+                "date_ecriture": e.entry_date,
+                "compte": e.account,
+                "compte_lib": e.account_label,
+                "piece": e.piece_ref,
+                "libelle": e.label,
+                "debit": e.debit,
+                "credit": e.credit,
+                "client_cle": e.client.key if e.client else None,
+                "client_nom": e.client.name if e.client else None,
+            }
+            for e in entries
+        ],
+        ecriture_anomalies: [{"ligne": e.line, "code": code} for e in entries for code in e.anomalies],
+        ecritures_rejetees: [{"ligne": r.line, "motif": r.reason} for r in accounting.rejected],
+    }
+    return _replace(engine, _ACCOUNTING_TABLES, rows)

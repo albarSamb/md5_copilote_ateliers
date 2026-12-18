@@ -12,6 +12,7 @@
     <nav>
       <a href="#accueil" data-view="accueil">Accueil</a>
       <a href="#tableau-de-bord" data-view="tableau-de-bord">Tableau de bord</a>
+      <a href="#comptabilite" data-view="comptabilite">Comptabilité</a>
       <a href="#question" data-view="question">Question au référentiel</a>
       <span class="soon">Alertes</span>
       <span class="soon">Pré-devis</span>
@@ -72,6 +73,12 @@
       </section>
 
       <section class="card wide">
+        <h3>Heures de pose sur l'année</h3>
+        <div id="hours-kpis" class="kpis"></div>
+        <p class="meta">L'écart et les dépassements ne portent que sur les poses dont les heures réelles sont saisies.</p>
+      </section>
+
+      <section class="card wide">
         <h3>Devis</h3>
         <form id="quote-filters" class="filters">
           <label>Statut
@@ -98,6 +105,36 @@
             <tbody></tbody>
           </table>
         </div>
+      </section>
+    </section>
+
+    <section id="view-comptabilite" class="view" hidden>
+      <h2>Comptabilité</h2>
+      <p class="hint">Export 2026 du cabinet comptable (journaux ventes, achats, banque). Les écritures incohérentes
+        sont gardées, listées plus bas et exclues de toutes les sommes.</p>
+      <p id="compta-error" class="ko" hidden></p>
+
+      <div id="compta-kpis" class="kpis"></div>
+      <p class="hint">Les factures ne correspondent à aucun devis du suivi : aucune n'a le montant d'un devis
+        (HT, TTC, acompte ou solde), et plusieurs clients sont facturés au-delà de tous leurs devis.
+        Signé et facturé se comparent donc par client, sans dire quelle facture règle quel devis.
+        Les virements reçus ne nomment pas le client : l'encaissé n'est rattaché à personne.</p>
+
+      <section class="card wide">
+        <h3>Signé et facturé par client</h3>
+        <div class="table-scroll">
+          <table class="data" id="clients-table">
+            <thead><tr><th>Client</th><th class="num">Devis signés HT</th><th class="num">Facturé</th>
+              <th class="num">Factures</th><th class="num">Écart (facturé − signé)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card wide">
+        <h3>Écritures à vérifier avec le cabinet</h3>
+        <p id="quality-summary" class="meta"></p>
+        <div id="quality-groups"></div>
       </section>
     </section>
 
