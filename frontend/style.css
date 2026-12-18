@@ -154,6 +154,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .login-card h2 { margin: 0 0 8px; }
 .login-card input { font: inherit; padding: 8px 10px; border: 1px solid #c9c5bb; border-radius: 6px; background: #faf9f6; }
 .login-card button { margin-top: 8px; }
+.login-hint { margin: 8px 0 0; text-align: center; }
 .logout { margin-top: 16px; padding: 8px 12px; border: 1px solid #3a4a57; border-radius: 6px; background: transparent;
   color: #cfd8dc; font: inherit; cursor: pointer; text-align: left; }
 .logout[hidden] { display: none; }
