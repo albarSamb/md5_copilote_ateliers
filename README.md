@@ -50,3 +50,4 @@ python -m scripts.load_accounting            # écriture dans Postgres (relança
 | 5 | Tableau de bord et planning des poses (`/api/dashboard/*`) | [docs/etapes/05-tableau-de-bord.md](docs/etapes/05-tableau-de-bord.md) |
 | 6 | Comptabilité, rapprochement, heures de pose (`/api/compta/qualite`, `/api/dashboard/rapprochement`, `/api/dashboard/heures`) | [docs/etapes/06-compta-planning.md](docs/etapes/06-compta-planning.md) |
 | 7 | Alertes (`/api/alertes`) | [docs/etapes/07-alertes-anomalies.md](docs/etapes/07-alertes-anomalies.md) |
+| 8 | Évaluation sur 10 questions (`python -m eval.run_eval`) | [docs/etapes/08-evaluation.md](docs/etapes/08-evaluation.md) |

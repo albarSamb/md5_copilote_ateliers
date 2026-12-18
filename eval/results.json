@@ -1,0 +1,334 @@
+{
+  "date": "2026-12-18",
+  "summary": [
+    {
+      "config": "openai/gpt-oss-120b",
+      "questions": 10,
+      "correct": 9,
+      "cited": 9,
+      "errors": 0,
+      "median_latency_ms": 15394,
+      "tokens": 32940
+    },
+    {
+      "config": "openai/gpt-oss-20b",
+      "questions": 10,
+      "correct": 9,
+      "cited": 9,
+      "errors": 0,
+      "median_latency_ms": 13124,
+      "tokens": 32472
+    },
+    {
+      "config": "tableur · openai/gpt-oss-120b",
+      "questions": 10,
+      "correct": 10,
+      "cited": 10,
+      "errors": 0,
+      "median_latency_ms": 6490,
+      "tokens": 30155
+    }
+  ],
+  "runs": [
+    {
+      "question_id": "Q1",
+      "config": "openai/gpt-oss-120b",
+      "answer": "Le prix de vente HT de la fenêtre PVC 2 vantaux Deceuninck (réf. **PVC-FEN-CONF-04**) est **435 € HT**.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 1984,
+      "tokens": 2521,
+      "error": null
+    },
+    {
+      "question_id": "Q2",
+      "config": "openai/gpt-oss-120b",
+      "answer": "La baie coulissante 2 vantaux alu K‑Line (réf. KL‑BAIE‑ALU‑02) nécessite **4,5 heures de pose**.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 1227,
+      "tokens": 2689,
+      "error": null
+    },
+    {
+      "question_id": "Q3",
+      "config": "openai/gpt-oss-120b",
+      "answer": "La TVA applicable au volet roulant solaire Bubendorff (référence **VR‑SOLAIRE‑BUB‑08**) est **10 %** (règle **TVA‑RENO‑STD‑05**).  \nMention obligatoire au devis : *« Travaux d'amélioration de l'habitat achevé depuis plus de 2 ans – TVA intermédiaire à 10 % selon art. 279‑0 bis du CGI »* (voir source CGI Art. 279‑0 bis).  \n\n⚠️ Une attestation TVA du client doit être obtenue avant facturation.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 2127,
+      "tokens": 3064,
+      "error": null
+    },
+    {
+      "question_id": "Q4",
+      "config": "openai/gpt-oss-120b",
+      "answer": "La TVA applicable au volet roulant motorisé radio Somfy (réf. **VR‑ELEC‑SOMFY‑09**) est **5,5 %**.  \n\n- **Code de la règle** : RGE‑VOLET‑04  \n- **Mention obligatoire au devis** : « Volets roulants isolants Delta R > 0,22 m²K/W – TVA 5,5 % – Conforme réglementation thermique ».  \n- **Source** : CGI Annexe 4 Art. 18 bis.  \n\n> ⚠️ Il faut obtenir l’attestation TVA du client avant facturation.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 19694,
+      "tokens": 3081,
+      "error": null
+    },
+    {
+      "question_id": "Q5",
+      "config": "openai/gpt-oss-120b",
+      "answer": "**TVA applicable : 5,5 %**  \n- **Code de la règle** : RGE‑PORTE‑03  \n- **Mention obligatoire au devis** : « Bloc porte d'entrée isolant Ud ≤ 1,4 W/m²K – TVA réduite 5,5 % – Entreprise titulaire RGE ».  \n- **Source** : CGI Art. 278‑0 bis A.  \n\n> ⚠️ Attestation TVA du client à obtenir avant facturation (voir alerte).",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 25095,
+      "tokens": 4214,
+      "error": null
+    },
+    {
+      "question_id": "Q6",
+      "config": "openai/gpt-oss-120b",
+      "answer": "Pour pouvoir vous indiquer le taux de TVA applicable, j’ai besoin de la référence exacte du produit (ou du type de dressing) que vous envisagez. Pouvez‑vous me la communiquer ?",
+      "correct": false,
+      "cited": false,
+      "latency_ms": 11094,
+      "tokens": 758,
+      "error": null
+    },
+    {
+      "question_id": "Q7",
+      "config": "openai/gpt-oss-120b",
+      "answer": "**TVA applicable : 20 %**  \n- **Code de la règle** : TVA-NEUF-AGENC-06  \n- **Mention obligatoire au devis** : « Prestation d'agencement intérieur sur mesure / travaux neufs – TVA au taux normal de 20 % »  \n\nCette TVA s’applique à la fenêtre 2 vantaux alu K‑Line (réf. KL‑FEN‑ALU‑01) installée dans des bureaux.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 27033,
+      "tokens": 5343,
+      "error": null
+    },
+    {
+      "question_id": "Q8",
+      "config": "openai/gpt-oss-120b",
+      "answer": "Aujourd’hui, les accords fournisseurs en vigueur sont :\n\n| Fournisseur | Remise négociée |\n|-------------|-----------------|\n| Bubendorff | 6 % |\n| Deceuninck | 5 % |\n| K‑Line | 8 % |\n| Somfy / Bubendorff | 6 % |\n\n(Le contrat avec Millet Portes & Fenêtres n’est plus actif.)",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 4959,
+      "tokens": 1700,
+      "error": null
+    },
+    {
+      "question_id": "Q9",
+      "config": "openai/gpt-oss-120b",
+      "answer": "Pour la porte d’entrée chêne massif (réf. BOIS‑PORTE‑MASSIF‑07) :\n\n* Temps de pose de base : **5 h**  \n* Majoration « Étage sans ascenseur » (3ᵉ étage) : **+0,75 h** (45 minutes)\n\n**Heures de pose supplémentaires : 0,75 h**.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 29470,
+      "tokens": 4671,
+      "error": null
+    },
+    {
+      "question_id": "Q10",
+      "config": "openai/gpt-oss-120b",
+      "answer": "Pour la fenêtre **BOIS‑FEN‑CHENE‑06** (fenêtre bois chêne gueule‑de‑loup), la mention obligatoire à faire figurer sur le devis est :\n\n**« Fourniture et pose de fenêtres certifiées RGE – Uw ≤ 1,3 W/m²K, Sw ≥ 0,3 – TVA 5,5 % art. 278‑0 bis A du CGI »**  \n\n*(voir règle RGE‑FEN‑01)*",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 25667,
+      "tokens": 4899,
+      "error": null
+    },
+    {
+      "question_id": "Q1",
+      "config": "openai/gpt-oss-20b",
+      "answer": "Le prix de vente HT de la fenêtre PVC 2 vantaux Deceuninck (profil Elegant ThermoFibra) est : **435 € HT**.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 1168,
+      "tokens": 2533,
+      "error": null
+    },
+    {
+      "question_id": "Q2",
+      "config": "openai/gpt-oss-20b",
+      "answer": "La pose d’une baie coulissante 2 vantaux alu K‑Line (réf KL‑BAIE‑ALU‑02) nécessite **4,5 heures**.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 1086,
+      "tokens": 2684,
+      "error": null
+    },
+    {
+      "question_id": "Q3",
+      "config": "openai/gpt-oss-20b",
+      "answer": "**TVA applicable au volet roulant solaire Bubendorff (VR‑SOLAIRE‑BUB‑08)**  \n- Taux : **10 %**  \n- Règle : *TVA Rénovation Non‑RGE* (code TVA‑RENO‑STD‑05)  \n- Mention obligatoire : « Travaux d’amélioration de l’habitat achevé depuis plus de 2 ans – TVA intermédiaire à 10 % selon art. 279‑0 bis du CGI »  \n- Source : CGI art. 279‑0 bis  \n- Avertissement : attestation TVA du client à obtenir avant facturation.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 1164,
+      "tokens": 1798,
+      "error": null
+    },
+    {
+      "question_id": "Q4",
+      "config": "openai/gpt-oss-20b",
+      "answer": "**TVA applicable au volet roulant motorisé radio Somfy (VR‑ELEC‑SOMFY‑09)**  \n- **Taux** : 5,5 %  \n- **Code règle** : RGE‑VOLET‑04  \n- **Mention obligatoire** : « Volets roulants isolants Delta R > 0,22 m² K/W – TVA 5,5 % – Conforme réglementation thermique »  \n- **Source** : CGI Annexe 4 Art. 18 bis  \n\n*À noter : obtenir l’attestation TVA du client avant facturation.*",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 12963,
+      "tokens": 3128,
+      "error": null
+    },
+    {
+      "question_id": "Q5",
+      "config": "openai/gpt-oss-20b",
+      "answer": "TVA : 5,5 %  \nCode règle : **RGE-PORTE-03** – « Eligibilité RGE Portes d’Entrée »  \nMention obligatoire : « Bloc porte d’entrée isolant Ud ≤ 1,4 W/m²K – TVA réduite 5,5 % – Entreprise titulaire RGE »  \nSource : CGI Art. 278‑0 bis A.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 33445,
+      "tokens": 4263,
+      "error": null
+    },
+    {
+      "question_id": "Q6",
+      "config": "openai/gpt-oss-20b",
+      "answer": "Je ne dispose pas d’une référence précise pour votre dressing sur mesure.  \nPour connaître le taux de TVA applicable, merci de me communiquer la référence exacte du produit (ex. : DR-SURM-01).",
+      "correct": false,
+      "cited": false,
+      "latency_ms": 5875,
+      "tokens": 957,
+      "error": null
+    },
+    {
+      "question_id": "Q7",
+      "config": "openai/gpt-oss-20b",
+      "answer": "TVA : 20 % (règle TVA‑NEUF‑AGENC‑06 – “TVA Taux Normal 20 %”).  \nMention obligatoire : *Prestation d’agencement intérieur sur mesure / travaux neufs – TVA au taux normal de 20 %*.  \nSource : CGI Art. 256 et 278.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 42269,
+      "tokens": 5338,
+      "error": null
+    },
+    {
+      "question_id": "Q8",
+      "config": "openai/gpt-oss-20b",
+      "answer": "**Accords fournisseurs en vigueur aujourd’hui (18 / 12 / 2026)**  \n\n| Fournisseur | Remise négociée |\n|-------------|-----------------|\n| Bubendorff | 6 % |\n| Deceuninck | 5 % |\n| K‑Line | 8 % |\n| Somfy / Bubendorff | 6 % |\n\n*(Millet Portes & Fenêtres n’est plus en vigueur.)*",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 13286,
+      "tokens": 1773,
+      "error": null
+    },
+    {
+      "question_id": "Q9",
+      "config": "openai/gpt-oss-20b",
+      "answer": "Pour un chantier au 3ᵉ étage sans ascenseur, la porte d’entrée chêne massif (ref : BOIS‑PORTE‑MASSIF‑07) bénéficie d’une majoration logistique de **0,75 h** supplémentaire (15 % du temps de pose).  \n\n*Mention à inclure dans le devis : “Supplément logistique et manutention étage élevé sans ascenseur (+15 % temps MO)”.*",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 34241,
+      "tokens": 4676,
+      "error": null
+    },
+    {
+      "question_id": "Q10",
+      "config": "openai/gpt-oss-20b",
+      "answer": "**Mention obligatoire à inscrire sur le devis :**\n\n> *Fourniture et pose de fenêtres certifiées RGE – Uw ≤ 1,3 W/m²K, Sw ≥ 0,3 – TVA 5,5 % art. 278‑0 bis A du CGI.*\n\nCette mention est exigée pour toute fenêtre bois (fenêtre chêne gueule‑de‑loup) qui remplit les critères RGE (Uw ≤ 1,3 W/m²K, Sw ≥ 0,3).",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 34554,
+      "tokens": 5322,
+      "error": null
+    },
+    {
+      "question_id": "Q1",
+      "config": "tableur · openai/gpt-oss-120b",
+      "answer": "Le prix de vente HT de la fenêtre PVC 2 vantaux Deceuninck (réf. **PVC-FEN-CONF-04**) est **435,00 €**【Grille_Tarifs_Fournisseurs】.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 1062,
+      "tokens": 2755,
+      "error": null
+    },
+    {
+      "question_id": "Q2",
+      "config": "tableur · openai/gpt-oss-120b",
+      "answer": "La baie coulissante 2 vantaux alu K‑Line (réf KL‑BAIE‑ALU‑02) nécessite **4,5 heures de pose** (colonne *Temps_Pose_Heures* – Grille_Tarifs_Fournisseurs).",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 726,
+      "tokens": 2723,
+      "error": null
+    },
+    {
+      "question_id": "Q3",
+      "config": "tableur · openai/gpt-oss-120b",
+      "answer": "La TVA applicable est **10 %** (règle **TVA-RENO-STD-05** – « Travaux d'amélioration… logement > 2 ans ne répondant pas aux critères RGE », CGI art. 279‑0 bis). Le volet roulant solaire Bubendorff (VR‑SOLAIRE‑BUB‑08) ne dépasse pas le seuil ΔR > 0,22 m²K/W (coef = 0,22), donc il n’est pas éligible à la TVA réduite de 5,5 % réservée aux volets isolants.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 1440,
+      "tokens": 2967,
+      "error": null
+    },
+    {
+      "question_id": "Q4",
+      "config": "tableur · openai/gpt-oss-120b",
+      "answer": "TVA : **5,5 %** – règle **RGE‑VOLET‑04** (volet roulant isolant avec ΔR = 0,25 > 0,22 m²K/W).",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 7180,
+      "tokens": 2956,
+      "error": null
+    },
+    {
+      "question_id": "Q5",
+      "config": "tableur · openai/gpt-oss-120b",
+      "answer": "La porte d’entrée « BOIS‑PORTE‑MASSIF‑07 » a un coefficient thermique de 1,25 W/m²·K (≤ 1,40 W/m²·K) ; elle répond donc aux critères de la règle **RGE‑PORTE‑03** (Eligibilité RGE Portes d’Entrée).  \n**TVA applicable : 5,5 %** (taux réduit RGE).",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 21927,
+      "tokens": 3968,
+      "error": null
+    },
+    {
+      "question_id": "Q6",
+      "config": "tableur · openai/gpt-oss-120b",
+      "answer": "La TVA applicable est le taux normal de **20 %** (règle **TVA-NEUF-AGENC-06** – « TVA Taux Normal 20 % » pour les prestations d’agencement mobilier sur mesure, comme un dressing, même dans un logement de plus de 2 ans).",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 10595,
+      "tokens": 2897,
+      "error": null
+    },
+    {
+      "question_id": "Q7",
+      "config": "tableur · openai/gpt-oss-120b",
+      "answer": "Pour un local professionnel (bureaux) : la TVA applicable est le taux normal de **20 %**.  \n→ Règle : **TVA-NEUF-AGENC-06** – « TVA Taux Normal 20 % », qui s’applique aux locaux professionnels ou aux travaux d’agencement ne relevant pas du régime de TVA réduit réservé aux logements résidentiels.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 21223,
+      "tokens": 2962,
+      "error": null
+    },
+    {
+      "question_id": "Q8",
+      "config": "tableur · openai/gpt-oss-120b",
+      "answer": "**Accords fournisseurs en vigueur le 18 / 12 / 2026 :**\n\n| Fournisseur | Remise négociée |\n|-------------|-----------------|\n| K‑Line | **8 %** |\n| Deceuninck | **5 %** |\n| Bubendorff | **6 %** |\n| Somfy / Bubendorff | **6 %** |\n\n*Source : feuille **Accords_Fournisseurs** (colonne *Accord_Actif* = « Oui » et *Date_Fin_Accord* ≥ 2026‑12‑18).*",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 22463,
+      "tokens": 2944,
+      "error": null
+    },
+    {
+      "question_id": "Q9",
+      "config": "tableur · openai/gpt-oss-120b",
+      "answer": "Pour la porte d’entrée chêne massif (réf. **BOIS-PORTE-MASSIF-07**, temps de pose de base = 5 h) la majoration « Étage sans ascenseur » s’applique : +15 % de temps (règle **MAJ-CHNT-ACCES-08**).  \n\n**Heures supplémentaires = 5 h × 15 % ≈ 0,75 h**.",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 4759,
+      "tokens": 2899,
+      "error": null
+    },
+    {
+      "question_id": "Q10",
+      "config": "tableur · openai/gpt-oss-120b",
+      "answer": "**Mention obligatoire à inscrire :**  \n« Fourniture et pose de fenêtres certifiées RGE – Uw ≤ 1,30 W/m²·K, Sw ≥ 0,3 – TVA 5,5 % (art. 278‑0 bis A du CGI) »  \n\n*Référence produit :* **BOIS-FEN-CHENE-06** (fenêtre bois chêne gueule‑de‑loup)  \n*Règle appliquée :* **RGE‑FEN‑01** (Eligibilité RGE Fenêtres).",
+      "correct": true,
+      "cited": true,
+      "latency_ms": 5800,
+      "tokens": 3084,
+      "error": null
+    }
+  ]
+}
