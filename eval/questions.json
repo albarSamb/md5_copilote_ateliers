@@ -1,0 +1,75 @@
+{
+  "note": "Questions de Bruno sur le référentiel. expected : chaque groupe doit apparaître dans la réponse (une des variantes suffit), après normalisation (minuscules, espaces supprimés, virgule = point). source : la source que la réponse doit citer.",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Quel est le prix de vente HT de la fenêtre PVC 2 vantaux Deceuninck ?",
+      "context": {"dwelling_over_2_years": null, "usage": null},
+      "expected": [["435"]],
+      "source": {"kind": "catalogue", "ref": "PVC-FEN-CONF-04"}
+    },
+    {
+      "id": "Q2",
+      "question": "Combien d'heures de pose pour la baie coulissante 2 vantaux alu K-Line ?",
+      "context": {"dwelling_over_2_years": null, "usage": null},
+      "expected": [["4.5h", "4.5heure"]],
+      "source": {"kind": "catalogue", "ref": "KL-BAIE-ALU-02"}
+    },
+    {
+      "id": "Q3",
+      "question": "Quelle TVA pour le volet roulant solaire Bubendorff ?",
+      "context": {"dwelling_over_2_years": true, "usage": "residential"},
+      "expected": [["10%"]],
+      "source": {"kind": "regle_tva", "ref": "TVA-RENO-STD-05"}
+    },
+    {
+      "id": "Q4",
+      "question": "Quelle TVA pour le volet roulant motorisé radio Somfy ?",
+      "context": {"dwelling_over_2_years": true, "usage": "residential"},
+      "expected": [["5.5%"]],
+      "source": {"kind": "regle_tva", "ref": "RGE-VOLET-04"}
+    },
+    {
+      "id": "Q5",
+      "question": "Quelle TVA pour la porte d'entrée chêne massif fermette ?",
+      "context": {"dwelling_over_2_years": true, "usage": "residential"},
+      "expected": [["5.5%"]],
+      "source": {"kind": "regle_tva", "ref": "RGE-PORTE-03"}
+    },
+    {
+      "id": "Q6",
+      "question": "Quelle TVA pour un dressing sur mesure ?",
+      "context": {"dwelling_over_2_years": true, "usage": "residential"},
+      "expected": [["20%"]],
+      "source": {"kind": "regle_tva", "ref": "TVA-NEUF-AGENC-06"}
+    },
+    {
+      "id": "Q7",
+      "question": "Quelle TVA pour la fenêtre 2 vantaux alu K-Line posée dans des bureaux ?",
+      "context": {"dwelling_over_2_years": true, "usage": "professional"},
+      "expected": [["20%"]],
+      "source": {"kind": "regle_tva", "ref": "TVA-NEUF-AGENC-06"}
+    },
+    {
+      "id": "Q8",
+      "question": "Quels accords fournisseurs sont en vigueur aujourd'hui, avec quelle remise ?",
+      "context": {"dwelling_over_2_years": null, "usage": null},
+      "expected": [["k-line"], ["deceuninck"], ["bubendorff"], ["8%"]],
+      "source": {"kind": "accord", "ref": "K-Line"}
+    },
+    {
+      "id": "Q9",
+      "question": "Chantier au 3e étage sans ascenseur pour la porte d'entrée chêne massif : combien d'heures de pose en plus ?",
+      "context": {"dwelling_over_2_years": null, "usage": null},
+      "expected": [["0.75"]],
+      "source": {"kind": "majoration", "ref": "MAJ-CHNT-ACCES-08"}
+    },
+    {
+      "id": "Q10",
+      "question": "Quelle mention obligatoire mettre sur le devis pour la fenêtre bois chêne gueule-de-loup ?",
+      "context": {"dwelling_over_2_years": true, "usage": "residential"},
+      "expected": [["278-0bisa"]],
+      "source": {"kind": "regle_tva", "ref": "RGE-FEN-01"}
+    }
+  ]
+}
