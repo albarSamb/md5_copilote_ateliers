@@ -1,10 +1,11 @@
-"""Read the cleaned quotes and installs needed by the alert rules (step 7)."""
+"""Read the cleaned quotes, installs and invoice anomalies needed by the alert rules (steps 7 and 9)."""
 
 from sqlalchemy import select
 from sqlalchemy.engine import Engine
 
-from app.db_load import clients, devis, poses
-from app.domain.alerts import InstallFacts, QuoteFacts
+from app.db_load import clients, devis, facture_anomalies, factures_fournisseurs, poses
+from app.domain.alerts import InstallFacts, InvoicePriceFacts, QuoteFacts
+from app.domain.invoices import PRICE_ABOVE_TARIFF
 
 
 class SqlAlertRepository:
@@ -37,3 +38,16 @@ class SqlAlertRepository:
                          planned_hours=row.heures_prevues, actual_hours=row.heures_reelles)
             for row in rows
         ]
+
+    def invoice_price_anomalies(self) -> list[InvoicePriceFacts]:
+        f = factures_fournisseurs
+        query = (
+            select(f.c.fichier, f.c.numero, f.c.fournisseur, f.c.date_facture, facture_anomalies.c.detail)
+            .join(facture_anomalies, facture_anomalies.c.fichier == f.c.fichier)
+            .where(facture_anomalies.c.code == PRICE_ABOVE_TARIFF)
+            .order_by(f.c.date_facture, f.c.fichier, facture_anomalies.c.rang)
+        )
+        with self._engine.connect() as connection:
+            rows = connection.execute(query).all()
+        return [InvoicePriceFacts(file_id=row.fichier, number=row.numero, supplier=row.fournisseur,
+                                  date=row.date_facture, detail=row.detail) for row in rows]

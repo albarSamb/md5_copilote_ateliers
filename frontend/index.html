@@ -15,6 +15,7 @@
       <a href="#comptabilite" data-view="comptabilite">Comptabilité</a>
       <a href="#question" data-view="question">Question au référentiel</a>
       <a href="#alertes" data-view="alertes">Alertes</a>
+      <a href="#factures" data-view="factures">Factures fournisseurs</a>
       <span class="soon">Pré-devis</span>
     </nav>
     <p class="note">Données fictives · exercice pédagogique MD5</p>
@@ -115,6 +116,25 @@
       <p id="alerts-error" class="ko" hidden></p>
       <p id="alerts-summary" class="meta"></p>
       <div id="alert-groups"></div>
+    </section>
+
+    <section id="view-factures" class="view" hidden>
+      <h2>Factures fournisseurs</h2>
+      <p class="hint">Factures scannées lues par un modèle de vision (VLM), puis contrôlées : totaux recalculés,
+        références comparées aux tarifs d'achat de Bruno, mentions manuscrites relevées. Une ligne facturée plus
+        de 5 % au-dessus du tarif est signalée.</p>
+      <p id="invoices-error" class="ko" hidden></p>
+
+      <section class="card wide">
+        <h3>VLM contre OCR classique</h3>
+        <p class="meta">Champs lus juste, comparés à une saisie manuelle des 6 factures.</p>
+        <div class="table-scroll">
+          <table class="data" id="readers-table"><thead></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <p id="invoices-summary" class="meta"></p>
+      <div id="invoice-cards"></div>
     </section>
 
     <section id="view-comptabilite" class="view" hidden>

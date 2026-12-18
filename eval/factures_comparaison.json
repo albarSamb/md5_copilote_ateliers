@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-18",
+  "vlm_model": "qwen/qwen3.8-27b",
+  "summary": [
+    {
+      "reader": "vlm",
+      "correct": 99,
+      "fields": 99,
+      "families": [
+        {
+          "family": "en-tête",
+          "correct": 18,
+          "fields": 18
+        },
+        {
+          "family": "totaux",
+          "correct": 18,
+          "fields": 18
+        },
+        {
+          "family": "mentions",
+          "correct": 6,
+          "fields": 6
+        },
+        {
+          "family": "références",
+          "correct": 19,
+          "fields": 19
+        },
+        {
+          "family": "quantités",
+          "correct": 19,
+          "fields": 19
+        },
+        {
+          "family": "prix unitaires",
+          "correct": 19,
+          "fields": 19
+        }
+      ]
+    },
+    {
+      "reader": "ocr",
+      "correct": 79,
+      "fields": 99,
+      "families": [
+        {
+          "family": "en-tête",
+          "correct": 18,
+          "fields": 18
+        },
+        {
+          "family": "totaux",
+          "correct": 17,
+          "fields": 18
+        },
+        {
+          "family": "mentions",
+          "correct": 6,
+          "fields": 6
+        },
+        {
+          "family": "références",
+          "correct": 19,
+          "fields": 19
+        },
+        {
+          "family": "quantités",
+          "correct": 0,
+          "fields": 19
+        },
+        {
+          "family": "prix unitaires",
+          "correct": 19,
+          "fields": 19
+        }
+      ]
+    }
+  ],
+  "mean_seconds": {
+    "vlm": 13.75,
+    "ocr": 2.34
+  },
+  "errors": []
+}
