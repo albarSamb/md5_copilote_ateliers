@@ -1,7 +1,7 @@
 """API input and output models."""
 
 from datetime import date
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, computed_field
 
@@ -251,6 +251,27 @@ class AccountingQualityOut(BaseModel):
     entries_with_anomaly: int
     anomalies: list[EntryAnomalyOut]
     rejected: list[RejectedEntryOut]
+
+
+class AlertOut(BaseModel):
+    rule: str
+    ref: str
+    message: str
+    facts: dict[str, Any]
+
+
+class AlertGroupOut(BaseModel):
+    rule: str
+    label: str
+    count: int
+    alerts: list[AlertOut]
+
+
+class AlertsOut(BaseModel):
+    date: date
+    total: int
+    groups: list[AlertGroupOut]
+    unavailable_sources: list[str]
 
 
 class QuoteQualityOut(BaseModel):
