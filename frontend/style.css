@@ -79,6 +79,14 @@ main { flex: 1; padding: 32px; }
 
 #view-tableau-de-bord .card.wide, #view-comptabilite .card.wide { max-width: 1100px; }
 #view-comptabilite .hint { max-width: 1100px; }
+#view-alertes .card.wide { max-width: 1100px; }
+.alert-group summary { font-weight: 600; color: #14202b; }
+.alert-group .count { display: inline-block; min-width: 2em; margin-left: 6px; padding: 0 8px; border-radius: 10px;
+  background: #fdf1ec; color: #b5441b; text-align: center; }
+.alert-group .count.zero { background: #eaf4f0; color: #1b6b5a; }
+.alert-group ul { margin: 8px 0 0; padding-left: 18px; }
+.alert-group li { margin-bottom: 4px; }
+.alert-group .ref { color: #52606d; font-size: 0.8rem; }
 .card .kpis .kpi { background: #faf9f6; }
 #quality-groups details { margin-bottom: 8px; }
 #quality-groups summary { color: #14202b; }
