@@ -45,6 +45,9 @@ def test_load_catalog_sends_numbers_as_floats_and_returns_counts():
     assert product_rows[0]["ref"] == "KL-FEN-ALU-01"
     assert product_rows[0]["props"]["prix_achat_ht"] == 420.0
     assert product_rows[0]["props"]["perf_indicateur"] == "Uw"
+    assert product_rows[0]["props"]["texte_recherche"] == (
+        "kl fen alu 01 fenetre 2 vantaux ouvrant cache kl air fenetres alu k line"
+    )
     assert counts == {"produits": 1, "accords": 1, "regles_tva": 6, "majorations": 1}
 
 

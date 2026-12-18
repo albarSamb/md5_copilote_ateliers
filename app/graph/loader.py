@@ -4,6 +4,7 @@ from collections.abc import Callable
 from decimal import Decimal
 
 from app.domain.catalog import Product
+from app.domain.text import normalize
 from app.domain.vat import CATEGORY_THRESHOLD, STANDARD_RULE
 from app.ingest.referentiel import Catalog
 
@@ -84,6 +85,10 @@ def _product_row(product: Product) -> dict:
             "perf_valeur": _num(product.perf_value),
             "perf_indicateur": product.perf_indicator,
             "source": product.source,
+            # Accent- and case-free text, so search does not depend on how Bruno types.
+            "texte_recherche": normalize(
+                " ".join(filter(None, [product.ref, product.designation, product.category, product.supplier]))
+            ),
         },
     }
 

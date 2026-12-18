@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, computed_field
+from pydantic import BaseModel, Field, computed_field
 
 
 class HealthStatus(BaseModel):
@@ -47,6 +47,40 @@ class VatOut(BaseModel):
     mention: str | None
     source: str | None
     warnings: list[str]
+
+
+class AskContextIn(BaseModel):
+    dwelling_over_2_years: bool | None = None
+    usage: Literal["residential", "professional"] | None = None
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    context: AskContextIn = Field(default_factory=AskContextIn)
+
+
+class SourceOut(BaseModel):
+    kind: str
+    ref: str
+    label: str
+    detail: str | None = None
+
+
+class ToolCallOut(BaseModel):
+    name: str
+    arguments: dict
+
+
+class AskResponse(BaseModel):
+    answer: str
+    sources: list[SourceOut]
+    warnings: list[str]
+    missing_context: list[str]
+    grounded: bool
+    tool_calls: list[ToolCallOut]
+    model: str
+    tokens: int
+    latency_ms: int
 
 
 class AgreementOut(BaseModel):

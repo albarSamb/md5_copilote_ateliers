@@ -40,3 +40,32 @@ main { flex: 1; padding: 32px; }
 #health li { padding: 4px 0; }
 .ok { color: #1b6b5a; }
 .ko { color: #b5441b; }
+
+.card.wide { max-width: 760px; margin-bottom: 16px; }
+.hint { color: #52606d; max-width: 760px; }
+
+#ask-form { display: flex; flex-direction: column; gap: 10px; }
+#ask-form label { font-weight: 600; }
+#ask-form textarea, #ask-form select { font: inherit; padding: 8px; border: 1px solid #c9c5bb; border-radius: 6px; }
+#ask-form fieldset { display: flex; flex-wrap: wrap; gap: 16px; border: 1px solid #e0ddd5; border-radius: 6px; }
+#ask-form fieldset label { display: flex; flex-direction: column; gap: 4px; font-weight: 400; }
+#ask-form select.missing { border: 2px solid #b5441b; background: #fdf1ec; }
+#ask-form button[type="submit"] {
+  align-self: flex-start; padding: 8px 20px; border: 0; border-radius: 6px;
+  background: #1b6b5a; color: #fff; font: inherit; cursor: pointer;
+}
+#ask-form button[type="submit"]:disabled { opacity: 0.6; cursor: wait; }
+
+.examples { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  padding: 4px 10px; border: 1px solid #c9c5bb; border-radius: 14px;
+  background: #faf9f6; font: inherit; font-size: 0.85rem; cursor: pointer; text-align: left;
+}
+
+.answer-text { white-space: pre-wrap; line-height: 1.5; }
+.warnings { list-style: none; padding: 0; color: #8a5a00; }
+.sources { padding-left: 18px; }
+.sources li { margin-bottom: 6px; }
+.source-head { font-weight: 600; }
+.sources blockquote { margin: 4px 0 0; padding: 4px 10px; border-left: 3px solid #1b6b5a; background: #f5f4f0; font-size: 0.9rem; }
+.meta { font-size: 0.8rem; color: #52606d; }

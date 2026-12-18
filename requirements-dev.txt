@@ -1,5 +1,4 @@
 -r requirements.txt
 pytest==9.2.0
-httpx==0.29.0
 # Local data loading scripts only (scripts/), not needed by the deployed app
 openpyxl==3.1.5

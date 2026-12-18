@@ -26,13 +26,23 @@ class FakeDriver:
         return SimpleNamespace(records=[FakeRecord(row) for row in self.rows])
 
 
-def test_search_products_trims_query_and_uses_database():
+def test_search_products_sends_normalized_words_and_uses_database():
     driver = FakeDriver([{"ref": "KL-FEN-ALU-01"}])
 
-    result = Neo4jCatalogRepository(driver, "testdb").search_products("  fenêtre ", 5)
+    result = Neo4jCatalogRepository(driver, "testdb").search_products("  Fenêtre ALU pour le salon ", 5)
 
     assert result == [{"ref": "KL-FEN-ALU-01"}]
-    assert driver.calls == [(SEARCH_PRODUCTS, {"q": "fenêtre", "limit": 5}, "testdb")]
+    assert driver.calls == [
+        (SEARCH_PRODUCTS, {"words": ["fenetre", "alu", "salon"], "limit": 5}, "testdb")
+    ]
+
+
+def test_search_products_empty_query_sends_no_words():
+    driver = FakeDriver([])
+
+    Neo4jCatalogRepository(driver, "testdb").search_products("   ", 5)
+
+    assert driver.calls[0][1] == {"words": [], "limit": 5}
 
 
 def test_get_product_returns_none_when_absent():
