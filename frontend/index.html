@@ -14,7 +14,7 @@
       <a href="#tableau-de-bord" data-view="tableau-de-bord">Tableau de bord</a>
       <a href="#comptabilite" data-view="comptabilite">Comptabilité</a>
       <a href="#question" data-view="question">Question au référentiel</a>
-      <span class="soon">Alertes</span>
+      <a href="#alertes" data-view="alertes">Alertes</a>
       <span class="soon">Pré-devis</span>
     </nav>
     <p class="note">Données fictives · exercice pédagogique MD5</p>
@@ -106,6 +106,15 @@
           </table>
         </div>
       </section>
+    </section>
+
+    <section id="view-alertes" class="view" hidden>
+      <h2>Alertes</h2>
+      <p class="hint">Calculées à l'ouverture, à partir du suivi des devis, du planning des poses et des accords
+        fournisseurs du référentiel. Chaque alerte cite la donnée qui l'a déclenchée.</p>
+      <p id="alerts-error" class="ko" hidden></p>
+      <p id="alerts-summary" class="meta"></p>
+      <div id="alert-groups"></div>
     </section>
 
     <section id="view-comptabilite" class="view" hidden>
