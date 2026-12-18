@@ -1,4 +1,4 @@
-"""SQL schema for the cleaned quotes, installation planning and accounting entries, and their loading.
+"""SQL schema for the cleaned quotes, planning, accounting entries and supplier invoices, and their loading.
 
 The tables mirror the workbook: each load replaces their whole content in one transaction,
 so running it twice gives the same database and a failed load leaves the previous one intact.
@@ -21,6 +21,7 @@ from sqlalchemy import (
 from sqlalchemy.engine import Engine
 
 from app.domain.accounting import AccountingResult
+from app.domain.invoices import ReadInvoice
 from app.domain.planning import PlanningResult
 from app.ingest.quotes import QuoteWorkbook
 
@@ -155,10 +156,66 @@ ecritures_rejetees = Table(
     Column("motif", Text, nullable=False),
 )
 
+# Scanned supplier invoices, as read by one reader (VLM by default), with the checks against Bruno's tariffs.
+factures_fournisseurs = Table(
+    "factures_fournisseurs",
+    metadata,
+    Column("fichier", String(40), primary_key=True),
+    Column("lecteur", String(10), nullable=False),
+    Column("fournisseur", String(200)),
+    Column("numero", String(50)),
+    Column("date_facture", Date),
+    Column("total_ht", Numeric(12, 2)),
+    Column("taux_tva", Numeric(5, 2)),
+    Column("tva", Numeric(12, 2)),
+    Column("total_ttc", Numeric(12, 2)),
+    Column("total_ht_calcule", Numeric(12, 2)),
+    Column("mentions", Text),
+)
+
+facture_lignes = Table(
+    "facture_lignes",
+    metadata,
+    Column("fichier", String(40), ForeignKey("factures_fournisseurs.fichier"), primary_key=True),
+    Column("position", Integer, primary_key=True),
+    Column("ref", String(50), nullable=False),
+    Column("designation", String(200)),
+    Column("quantite", Numeric(10, 2)),
+    Column("prix_unitaire_ht", Numeric(12, 2)),
+    Column("total_ligne", Numeric(12, 2)),
+    Column("ref_tarif", String(50)),
+    Column("prix_tarif", Numeric(12, 2)),
+    Column("ecart_pct", Numeric(6, 1)),
+)
+
+facture_anomalies = Table(
+    "facture_anomalies",
+    metadata,
+    Column("fichier", String(40), ForeignKey("factures_fournisseurs.fichier"), primary_key=True),
+    Column("rang", Integer, primary_key=True),
+    Column("code", String(40), nullable=False),
+    Column("detail", Text, nullable=False),
+)
+
+# Fields read right by each reader against the hand-typed ground truth, by family.
+facture_comparaison = Table(
+    "facture_comparaison",
+    metadata,
+    Column("lecteur", String(10), primary_key=True),
+    Column("rang", Integer, primary_key=True),
+    Column("famille", String(30), nullable=False),
+    Column("justes", Integer, nullable=False),
+    Column("total", Integer, nullable=False),
+    Column("secondes_moy", Numeric(6, 2)),
+)
+
+NOTES_SEPARATOR = " | "
+
 # Children first, so deleting never breaks a foreign key.
 _DELETE_ORDER = (devis_anomalies, devis_lignes, devis, clients, devis_ecartes, tarifs_perso)
 _PLANNING_TABLES = (poses, poses_ecartees)
 _ACCOUNTING_TABLES = (ecriture_anomalies, ecritures, ecritures_rejetees)
+_INVOICE_TABLES = (facture_anomalies, facture_lignes, factures_fournisseurs, facture_comparaison)
 
 
 def create_schema(engine: Engine) -> None:
@@ -293,3 +350,52 @@ def load_accounting(engine: Engine, accounting: AccountingResult) -> dict[str, i
         ecritures_rejetees: [{"ligne": r.line, "motif": r.reason} for r in accounting.rejected],
     }
     return _replace(engine, _ACCOUNTING_TABLES, rows)
+
+
+def load_invoices(engine: Engine, invoices: list[ReadInvoice], comparison: list[dict]) -> dict[str, int]:
+    """Replace the invoice tables; ``comparison`` rows are {reader, family, correct, fields, seconds}."""
+    rows = {
+        factures_fournisseurs: [
+            {
+                "fichier": r.file_id,
+                "lecteur": r.reader,
+                "fournisseur": r.invoice.supplier,
+                "numero": r.invoice.number,
+                "date_facture": r.invoice.date,
+                "total_ht": r.invoice.total_ht,
+                "taux_tva": r.invoice.vat_rate,
+                "tva": r.invoice.vat,
+                "total_ttc": r.invoice.total_ttc,
+                "total_ht_calcule": r.check.computed_total_ht,
+                "mentions": NOTES_SEPARATOR.join(r.invoice.notes) or None,
+            }
+            for r in invoices
+        ],
+        facture_lignes: [
+            {
+                "fichier": r.file_id,
+                "position": check.position,
+                "ref": line.ref,
+                "designation": line.designation,
+                "quantite": line.quantity,
+                "prix_unitaire_ht": line.unit_price_ht,
+                "total_ligne": check.line_total,
+                "ref_tarif": check.tariff_ref,
+                "prix_tarif": check.tariff_price,
+                "ecart_pct": check.gap_pct,
+            }
+            for r in invoices
+            for line, check in zip(r.invoice.lines, r.check.lines, strict=True)
+        ],
+        facture_anomalies: [
+            {"fichier": r.file_id, "rang": rank, "code": a.code, "detail": a.detail}
+            for r in invoices
+            for rank, a in enumerate(r.check.anomalies, start=1)
+        ],
+        facture_comparaison: [
+            {"lecteur": c["reader"], "rang": rank, "famille": c["family"], "justes": c["correct"],
+             "total": c["fields"], "secondes_moy": c.get("seconds")}
+            for rank, c in enumerate(comparison, start=1)
+        ],
+    }
+    return _replace(engine, _INVOICE_TABLES, rows)

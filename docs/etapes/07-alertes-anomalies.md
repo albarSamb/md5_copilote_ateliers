@@ -18,10 +18,11 @@ Fonctions pures dans `app/domain/alerts.py`, seuils en constantes nommées (`AGR
 | `tva_reduite_sans_rge` | TVA 5,5 % sans mention RGE dans le suivi, quel que soit le statut : **point à vérifier** (attestation), pas une erreur prouvée | suivi des devis |
 | `pose_depassement` | heures réelles > heures prévues + 20 % (exactement +20 % : pas d'alerte) | planning des poses |
 | `pose_sans_heures_reelles` | pose antérieure à aujourd'hui sans heures réelles | planning des poses |
+| `prix_facture_au_dessus_tarif` | ligne de facture fournisseur à plus de 5 % au-dessus du tarif d'achat (ajoutée à l'étape 9) | factures scannées |
 
 Chaque alerte donne sa règle, la donnée qui l'a déclenchée (`ref` : fournisseur, n° de devis, ligne du planning), un message en français et les valeurs comparées (`facts`).
 
-Reportées : « accord non appliqué sur une facture » (factures scannées, #9) et « devis à 5,5 % sans attestation » au sens strict (vieux devis PDF, #10).
+Reportées : « accord non appliqué sur une facture » (remplacée à l'étape 9 par l'écart au tarif : aucune facture ne vient d'un fournisseur sous accord) et « devis à 5,5 % sans attestation » au sens strict (vieux devis PDF, #10).
 
 ## Route
 

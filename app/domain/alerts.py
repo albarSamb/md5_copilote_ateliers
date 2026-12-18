@@ -24,6 +24,7 @@ QUOTE_FOLLOW_UP = "devis_a_relancer"
 REDUCED_VAT_WITHOUT_RGE = "tva_reduite_sans_rge"
 INSTALL_OVERRUN = "pose_depassement"
 MISSING_ACTUAL_HOURS = "pose_sans_heures_reelles"
+INVOICE_ABOVE_TARIFF = "prix_facture_au_dessus_tarif"
 
 # Display order and French labels of the rules.
 RULE_LABELS = {
@@ -33,6 +34,7 @@ RULE_LABELS = {
     REDUCED_VAT_WITHOUT_RGE: "Devis à 5,5 % sans mention RGE : vérifier l'attestation",
     INSTALL_OVERRUN: f"Poses dépassant le prévu de plus de {OVERRUN_RATIO * 100:.0f} %",
     MISSING_ACTUAL_HOURS: "Poses passées sans heures réelles saisies",
+    INVOICE_ABOVE_TARIFF: "Factures fournisseurs au-dessus du tarif de plus de 5 %",
 }
 
 STATUS_LABELS = {"envoye": "envoyé", "relance": "relancé", "en_attente": "en attente", "signe": "signé",
@@ -67,6 +69,17 @@ class InstallFacts:
     work: str | None
     planned_hours: Decimal
     actual_hours: Decimal | None
+
+
+@dataclass(frozen=True)
+class InvoicePriceFacts:
+    """A ``prix_au_dessus_tarif`` anomaly of a stored supplier invoice (rule in app/domain/invoices.py)."""
+
+    file_id: str
+    number: str | None
+    supplier: str | None
+    date: date | None
+    detail: str
 
 
 def _day(value: date) -> str:
@@ -183,5 +196,18 @@ def missing_actual_alerts(installs: list[InstallFacts], today: date) -> list[Ale
             f"heures réelles non saisies ({_number(install.planned_hours)} h prévues).",
             {"client": install.client, "work": install.work, "date": install.date,
              "planned_hours": install.planned_hours},
+        ))
+    return alerts
+
+
+def invoice_price_alerts(anomalies: list[InvoicePriceFacts]) -> list[Alert]:
+    """One alert per invoice line billed more than 5 % above Bruno's tariff, in the order given."""
+    alerts = []
+    for a in anomalies:
+        dated = f" du {_day(a.date)}" if a.date else ""
+        alerts.append(Alert(
+            INVOICE_ABOVE_TARIFF, a.number or a.file_id,
+            f"Facture {a.number or a.file_id} ({a.supplier or 'fournisseur illisible'}){dated} : {a.detail}.",
+            {"file": a.file_id, "supplier": a.supplier, "date": a.date.isoformat() if a.date else None},
         ))
     return alerts

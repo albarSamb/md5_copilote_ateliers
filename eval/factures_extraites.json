@@ -1,0 +1,417 @@
+{
+  "date": "2026-12-18",
+  "vlm_model": "qwen/qwen3.8-27b",
+  "errors": [],
+  "mean_seconds": {
+    "vlm": 13.75,
+    "ocr": 2.34
+  },
+  "invoices": [
+    {
+      "file_id": "20260156",
+      "vlm": {
+        "supplier": "KPRO Menuiseries",
+        "number": "FA4288",
+        "date": "2026-01-27",
+        "lines": [
+          {
+            "ref": "FENPVC2V",
+            "designation": "Fenêtre PVC 2 vantaux",
+            "quantity": "6",
+            "unit_price_ht": "394.97"
+          },
+          {
+            "ref": "PF PVC",
+            "designation": "Porte-fenêtre PVC",
+            "quantity": "6",
+            "unit_price_ht": "587.5"
+          },
+          {
+            "ref": "FEN-BOIS-2V",
+            "designation": "Fenêtre bois 2 vantaux",
+            "quantity": "7",
+            "unit_price_ht": "496.7"
+          }
+        ],
+        "total_ht": "9371.72",
+        "vat_rate": "20",
+        "vat": "1874.34",
+        "total_ttc": "11246.06",
+        "notes": []
+      },
+      "ocr": {
+        "supplier": "KPROMenuiseries",
+        "number": "FA4288",
+        "date": "2026-01-27",
+        "lines": [
+          {
+            "ref": "FENPVC2V",
+            "designation": "FenetrePVC2vantaux",
+            "quantity": null,
+            "unit_price_ht": "394.97"
+          },
+          {
+            "ref": "PFPVC",
+            "designation": "Porte-fenetre PVC",
+            "quantity": null,
+            "unit_price_ht": "587.50"
+          },
+          {
+            "ref": "FEN-BOIS-2V",
+            "designation": "Fenetrebois 2vantaux",
+            "quantity": null,
+            "unit_price_ht": "496.70"
+          }
+        ],
+        "total_ht": "9371.72",
+        "vat_rate": "20",
+        "vat": "1874.34",
+        "total_ttc": "11246.06",
+        "notes": []
+      }
+    },
+    {
+      "file_id": "20260452",
+      "vlm": {
+        "supplier": "MENUIZ'OUEST",
+        "number": "FA5369",
+        "date": "2026-04-27",
+        "lines": [
+          {
+            "ref": "FEN-ALU-1V",
+            "designation": "Fenêtre alu 1 vantail",
+            "quantity": "2",
+            "unit_price_ht": "367.68"
+          },
+          {
+            "ref": "PF-PVC",
+            "designation": "Porte-fenêtre PVC",
+            "quantity": "8",
+            "unit_price_ht": "567.58"
+          },
+          {
+            "ref": "VR-ELEC",
+            "designation": "Volet roulant électrique",
+            "quantity": "6",
+            "unit_price_ht": "312.76"
+          },
+          {
+            "ref": "FEN-BOIS-2V",
+            "designation": "Fenêtre bois 2 vantaux",
+            "quantity": "4",
+            "unit_price_ht": "492.49"
+          },
+          {
+            "ref": "VB-BOIS",
+            "designation": "Volet battant bois",
+            "quantity": "3",
+            "unit_price_ht": "231.89"
+          }
+        ],
+        "total_ht": "9818.19",
+        "vat_rate": "20",
+        "vat": "1963.64",
+        "total_ttc": "11781.83",
+        "notes": [
+          "voir avoir"
+        ]
+      },
+      "ocr": {
+        "supplier": "MENUIZ'OUEST",
+        "number": "FA5369",
+        "date": "2026-04-27",
+        "lines": [
+          {
+            "ref": "FEN-ALU-1V",
+            "designation": "Fenetre alu 1 vantail",
+            "quantity": null,
+            "unit_price_ht": "367.68"
+          },
+          {
+            "ref": "PF-PVC",
+            "designation": "Porte-fenetre PVC",
+            "quantity": null,
+            "unit_price_ht": "567.58"
+          },
+          {
+            "ref": "VR-ELEC",
+            "designation": "Voletroulantelectrique",
+            "quantity": null,
+            "unit_price_ht": "312.76"
+          },
+          {
+            "ref": "FEN-BOIS-2V",
+            "designation": "Fenetrebois2vantaux",
+            "quantity": null,
+            "unit_price_ht": "492.49"
+          },
+          {
+            "ref": "VB-BOIS",
+            "designation": "Volet battant bois",
+            "quantity": null,
+            "unit_price_ht": "231.89"
+          }
+        ],
+        "total_ht": "9818.19",
+        "vat_rate": "20",
+        "vat": null,
+        "total_ttc": "11781.83",
+        "notes": [
+          "voir avoir"
+        ]
+      }
+    },
+    {
+      "file_id": "20260256",
+      "vlm": {
+        "supplier": "FENÊTRALU SAS",
+        "number": "FA9615",
+        "date": "2026-09-26",
+        "lines": [
+          {
+            "ref": "FEN BOIS 2V",
+            "designation": "Fenêtre bois 2 vantaux",
+            "quantity": "1",
+            "unit_price_ht": "475.95"
+          },
+          {
+            "ref": "VBBOIS",
+            "designation": "Volet battant bois",
+            "quantity": "8",
+            "unit_price_ht": "215.69"
+          },
+          {
+            "ref": "PFPVC",
+            "designation": "Porte-fenêtre PVC",
+            "quantity": "6",
+            "unit_price_ht": "572.65"
+          }
+        ],
+        "total_ht": "5637.37",
+        "vat_rate": "20",
+        "vat": "1127.47",
+        "total_ttc": "6764.84",
+        "notes": [
+          "voir avoir"
+        ]
+      },
+      "ocr": {
+        "supplier": "FENETRALU SAS",
+        "number": "FA9615",
+        "date": "2026-09-26",
+        "lines": [
+          {
+            "ref": "FENBOIS2V",
+            "designation": "Fenetre bois 2vantaux",
+            "quantity": null,
+            "unit_price_ht": "475.95"
+          },
+          {
+            "ref": "VBBOIS",
+            "designation": "Volet battant bois",
+            "quantity": null,
+            "unit_price_ht": "215.69"
+          },
+          {
+            "ref": "PFPVC",
+            "designation": "Porte-fenetre PVC",
+            "quantity": null,
+            "unit_price_ht": "572.65"
+          }
+        ],
+        "total_ht": "5637.37",
+        "vat_rate": "20",
+        "vat": "1127.47",
+        "total_ttc": "6764.84",
+        "notes": [
+          "voir avoir"
+        ]
+      }
+    },
+    {
+      "file_id": "20260569",
+      "vlm": {
+        "supplier": "MENUIZ'OUEST",
+        "number": "F-1123",
+        "date": "2026-02-22",
+        "lines": [
+          {
+            "ref": "BAIE ALU 240",
+            "designation": "Baie coulissante alu 240",
+            "quantity": "8",
+            "unit_price_ht": "1548.72"
+          },
+          {
+            "ref": "FEN BOIS 2V",
+            "designation": "Fenêtre bois 2 vantaux",
+            "quantity": "1",
+            "unit_price_ht": "499.47"
+          },
+          {
+            "ref": "PF PVC",
+            "designation": "Porte-fenêtre PVC",
+            "quantity": "4",
+            "unit_price_ht": "598.8"
+          }
+        ],
+        "total_ht": "15284.43",
+        "vat_rate": "20",
+        "vat": "3056.89",
+        "total_ttc": "18341.32",
+        "notes": []
+      },
+      "ocr": {
+        "supplier": "MENUIZ'OUEST",
+        "number": "F-1123",
+        "date": "2026-02-22",
+        "lines": [
+          {
+            "ref": "BAIEALU240",
+            "designation": "Baiecoulissantealu240",
+            "quantity": null,
+            "unit_price_ht": "1548.72"
+          },
+          {
+            "ref": "FEN BOIS 2V",
+            "designation": "Fenetrebois 2vantaux",
+            "quantity": null,
+            "unit_price_ht": "499.47"
+          },
+          {
+            "ref": "PFPVC",
+            "designation": "Porte-fenetre PVC",
+            "quantity": null,
+            "unit_price_ht": "598.80"
+          }
+        ],
+        "total_ht": "15284.43",
+        "vat_rate": "20",
+        "vat": "3056.89",
+        "total_ttc": "18341.32",
+        "notes": []
+      }
+    },
+    {
+      "file_id": "20260392",
+      "vlm": {
+        "supplier": "MENUIZ'OUEST",
+        "number": "F-9694",
+        "date": "2026-03-17",
+        "lines": [
+          {
+            "ref": "FEN PVC 2V",
+            "designation": "Fenêtre PVC 2 vantaux",
+            "quantity": "6",
+            "unit_price_ht": "379.79"
+          },
+          {
+            "ref": "BAIE ALU 240",
+            "designation": "Baie coulissante alu 240",
+            "quantity": "3",
+            "unit_price_ht": "1502.35"
+          }
+        ],
+        "total_ht": "6785.79",
+        "vat_rate": "20",
+        "vat": "1357.16",
+        "total_ttc": "8142.95",
+        "notes": [
+          "PAYÉ"
+        ]
+      },
+      "ocr": {
+        "supplier": "MENUIZ'OUEST",
+        "number": "F-9694",
+        "date": "2026-03-17",
+        "lines": [
+          {
+            "ref": "FENPVC2V",
+            "designation": "FenetrePvC2vantaux",
+            "quantity": null,
+            "unit_price_ht": "379.79"
+          },
+          {
+            "ref": "BAIEALU240",
+            "designation": "Baiecoulissantealu240",
+            "quantity": null,
+            "unit_price_ht": "1502.35"
+          }
+        ],
+        "total_ht": "6785.79",
+        "vat_rate": "20",
+        "vat": "1357.16",
+        "total_ttc": "8142.95",
+        "notes": [
+          "PAYE"
+        ]
+      }
+    },
+    {
+      "file_id": "20260695",
+      "vlm": {
+        "supplier": "KPRO Menuiseries",
+        "number": "2026/5758",
+        "date": "2026-09-01",
+        "lines": [
+          {
+            "ref": "FEN-PVC-2V",
+            "designation": "Fenêtre PVC 2 vantaux",
+            "quantity": "4",
+            "unit_price_ht": "364.91"
+          },
+          {
+            "ref": "PF-PVC",
+            "designation": "Porte-fenêtre PVC",
+            "quantity": "7",
+            "unit_price_ht": "600.02"
+          },
+          {
+            "ref": "VB-BOIS",
+            "designation": "Volet battant bois",
+            "quantity": "7",
+            "unit_price_ht": "236.76"
+          }
+        ],
+        "total_ht": "7317.1",
+        "vat_rate": "20",
+        "vat": "1463.42",
+        "total_ttc": "8780.52",
+        "notes": [
+          "payé chq 12/03"
+        ]
+      },
+      "ocr": {
+        "supplier": "KPRO Menuiseries",
+        "number": "2026/5758",
+        "date": "2026-09-01",
+        "lines": [
+          {
+            "ref": "FEN-PVC-2V",
+            "designation": "FenetrePVC2vantaux",
+            "quantity": null,
+            "unit_price_ht": "364.91"
+          },
+          {
+            "ref": "PF-PVC",
+            "designation": "Porte-fenetre PVC",
+            "quantity": null,
+            "unit_price_ht": "600.02"
+          },
+          {
+            "ref": "VB-BOIS",
+            "designation": "Volet battant bois",
+            "quantity": null,
+            "unit_price_ht": "236.76"
+          }
+        ],
+        "total_ht": "7317.10",
+        "vat_rate": "20",
+        "vat": "1463.42",
+        "total_ttc": "8780.52",
+        "notes": [
+          "paye chq 12/03"
+        ]
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Alerts (step 7): computed on demand from Postgres (quotes, installs) and the graph (agreements).
+"""Alerts (steps 7 and 9): computed on demand from Postgres (quotes, installs, invoices) and the graph (agreements).
 
 Rule definitions: docs/etapes/07-alertes-anomalies.md.
 """
@@ -17,6 +17,7 @@ from app.domain.alerts import (
     Alert,
     agreement_alerts,
     install_overrun_alerts,
+    invoice_price_alerts,
     missing_actual_alerts,
     quote_follow_up_alerts,
     reduced_vat_alerts,
@@ -87,6 +88,7 @@ def alerts(
         + reduced_vat_alerts(quotes)
         + install_overrun_alerts(installs)
         + missing_actual_alerts(installs, today)
+        + invoice_price_alerts(run_query(repository.invoice_price_anomalies))
     )
     unavailable = []
     if agreements is None:
