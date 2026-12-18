@@ -27,8 +27,17 @@ class Settings(BaseSettings):
     ask_limit_per_client: int = 5
     ask_limit_global: int = 15
 
+    # Bruno's single account (#37). Without all three, nobody can log in (fail closed).
+    app_user: str | None = None
+    app_password_hash: str | None = None  # from: python -m scripts.hash_password
+    session_secret: str | None = None
+    # Secure cookies need HTTPS; set to false only for local runs on plain http.
+    session_cookie_secure: bool = True
+    login_limit_per_client: int = 5
+
     # An empty line such as "LLM_MODEL=" in .env must mean "use the default", not "".
-    @field_validator("llm_model", "llm_base_url", "keepalive_token", "groq_api_key", mode="before")
+    @field_validator("llm_model", "llm_base_url", "keepalive_token", "groq_api_key", "app_user",
+                     "app_password_hash", "session_secret", mode="before")
     @classmethod
     def _blank_is_default(cls, value: object, info: ValidationInfo) -> object:
         if isinstance(value, str) and not value.strip():
