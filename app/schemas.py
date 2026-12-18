@@ -137,6 +137,66 @@ class ExcludedRowOut(BaseModel):
     reason: str
 
 
+class QuoteGroupOut(BaseModel):
+    count: int
+    amount_ht: float
+
+
+class RateOut(BaseModel):
+    rate: float | None
+    signed: int
+    base: int
+
+
+class KpisOut(BaseModel):
+    quotes: int
+    signed: QuoteGroupOut
+    lost: QuoteGroupOut
+    open: QuoteGroupOut
+    to_qualify: QuoteGroupOut
+    signature_rate_decided: RateOut
+    signature_rate_with_status: RateOut
+    suspected_duplicates: int
+    quotes_without_amount: int
+
+
+class MonthOut(BaseModel):
+    month: int
+    label: str
+    quotes: int
+    signed: int
+    signed_amount_ht: float
+
+
+class MonthlyRevenueOut(BaseModel):
+    year: int
+    months: list[MonthOut]
+    quotes_without_date: int
+
+
+class InstallOut(BaseModel):
+    date: date
+    day_source: str
+    team: list[str]
+    client: str
+    city: str | None
+    work: str | None
+    tariff_ref: str | None
+    planned_hours: float
+    actual_hours: float | None
+    note: str | None
+    excel_row: int
+
+
+class WeekInstallsOut(BaseModel):
+    year: int
+    week: int
+    start: date
+    end: date
+    installs: list[InstallOut]
+    planned_hours: float
+
+
 class QuoteQualityOut(BaseModel):
     quotes: int
     quotes_without_anomaly: int

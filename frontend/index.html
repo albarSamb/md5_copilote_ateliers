@@ -11,7 +11,7 @@
     <h1>Ateliers Michel</h1>
     <nav>
       <a href="#accueil" data-view="accueil">Accueil</a>
-      <span class="soon">Tableau de bord</span>
+      <a href="#tableau-de-bord" data-view="tableau-de-bord">Tableau de bord</a>
       <a href="#question" data-view="question">Question au référentiel</a>
       <span class="soon">Alertes</span>
       <span class="soon">Pré-devis</span>
@@ -29,6 +29,75 @@
         <ul id="health">
           <li>Vérification en cours… (le premier chargement peut prendre une minute)</li>
         </ul>
+      </section>
+    </section>
+
+    <section id="view-tableau-de-bord" class="view" hidden>
+      <h2>Tableau de bord</h2>
+      <p class="hint">Montants hors taxes, calculés sur le suivi des devis nettoyé et le planning des poses.
+        Les définitions sont au survol de chaque indicateur.</p>
+      <p id="dashboard-error" class="ko" hidden></p>
+
+      <div id="kpis" class="kpis"></div>
+      <p id="kpi-notes" class="meta"></p>
+
+      <section class="card wide">
+        <h3>CA signé par mois</h3>
+        <p class="meta" id="monthly-caption"></p>
+        <div class="chart" id="monthly-chart">
+          <div class="tooltip" id="monthly-tooltip" role="status" hidden></div>
+        </div>
+        <details>
+          <summary>Voir le tableau</summary>
+          <table class="data" id="monthly-table">
+            <thead><tr><th>Mois</th><th>Devis émis</th><th>Devis signés</th><th>CA signé HT</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </details>
+      </section>
+
+      <section class="card wide">
+        <div class="week-nav">
+          <h3>Chantiers de la semaine</h3>
+          <button type="button" id="week-prev" aria-label="Semaine précédente">◀</button>
+          <span id="week-label"></span>
+          <button type="button" id="week-next" aria-label="Semaine suivante">▶</button>
+        </div>
+        <table class="data" id="installs-table">
+          <thead><tr><th>Jour</th><th>Équipe</th><th>Client</th><th>Ville</th><th>Ouvrage</th>
+            <th>H. prévues</th><th>H. réelles</th><th>Note</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="installs-empty" class="meta" hidden>Aucune pose prévue cette semaine.</p>
+      </section>
+
+      <section class="card wide">
+        <h3>Devis</h3>
+        <form id="quote-filters" class="filters">
+          <label>Statut
+            <select id="filter-status">
+              <option value="">Tous</option>
+              <option value="signe">Signé</option>
+              <option value="envoye">Envoyé</option>
+              <option value="relance">Relancé</option>
+              <option value="en_attente">En attente</option>
+              <option value="a_refaire">À refaire</option>
+              <option value="perdu">Perdu</option>
+              <option value="absent">Sans statut</option>
+            </select>
+          </label>
+          <label>Client <input id="filter-client" type="search" maxlength="100" placeholder="Nom"></label>
+          <label>Du <input id="filter-from" type="date"></label>
+          <label>Au <input id="filter-to" type="date"></label>
+        </form>
+        <p id="quotes-count" class="meta"></p>
+        <div class="table-scroll">
+          <table class="data" id="quotes-table">
+            <thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Ville</th><th class="num">Montant HT</th>
+              <th>TVA</th><th>Statut</th><th>Points à vérifier</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </section>
     </section>
 

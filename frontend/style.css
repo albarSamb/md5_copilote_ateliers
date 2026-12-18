@@ -69,3 +69,39 @@ main { flex: 1; padding: 32px; }
 .source-head { font-weight: 600; }
 .sources blockquote { margin: 4px 0 0; padding: 4px 10px; border-left: 3px solid #1b6b5a; background: #f5f4f0; font-size: 0.9rem; }
 .meta { font-size: 0.8rem; color: #52606d; }
+
+/* ---------- Tableau de bord ---------- */
+.kpis { display: flex; flex-wrap: wrap; gap: 12px; max-width: 1100px; margin-bottom: 8px; }
+.kpi { flex: 1 1 150px; min-width: 0; padding: 12px 16px; background: #fff; border: 1px solid #e0ddd5; border-radius: 8px; cursor: help; }
+.kpi-label { font-size: 0.85rem; color: #52606d; }
+.kpi-value { font-size: 1.5rem; font-weight: 600; margin: 4px 0; }
+.kpi-detail { font-size: 0.85rem; color: #52606d; }
+
+#view-tableau-de-bord .card.wide { max-width: 1100px; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: #ebe8e1; stroke-width: 1; }
+.chart .axis { fill: #52606d; font-size: 11px; }
+.chart .value { fill: #14202b; font-size: 11px; font-weight: 600; }
+.chart .hit { fill: transparent; cursor: pointer; outline: none; }
+.chart .hit:hover, .chart .hit:focus { fill: rgba(20, 32, 43, 0.05); }
+.tooltip {
+  position: absolute; top: 0; transform: translateX(-50%); padding: 6px 10px; max-width: 260px;
+  background: #14202b; color: #fff; border-radius: 6px; font-size: 0.8rem; pointer-events: none;
+}
+
+table.data { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+table.data th, table.data td { padding: 6px 8px; border-bottom: 1px solid #ebe8e1; text-align: left; vertical-align: top; }
+table.data th { font-weight: 600; color: #52606d; }
+table.data .num { text-align: right; white-space: nowrap; }
+table.data .nowrap { white-space: nowrap; }
+.table-scroll { max-height: 520px; overflow-y: auto; }
+.table-scroll thead th { position: sticky; top: 0; background: #fff; }
+details summary { cursor: pointer; margin-top: 8px; color: #52606d; }
+
+.week-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.week-nav h3 { margin: 0 12px 0 0; }
+.week-nav button, .filters input, .filters select { font: inherit; padding: 4px 10px; border: 1px solid #c9c5bb; border-radius: 6px; background: #faf9f6; }
+.week-nav button { cursor: pointer; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #52606d; }
