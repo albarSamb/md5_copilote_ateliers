@@ -1,11 +1,20 @@
-"""Read the cleaned quotes, installs and invoice anomalies needed by the alert rules (steps 7 and 9)."""
+"""Read the cleaned quotes, installs, invoice and old quote anomalies needed by the alert rules (steps 7, 9, 10)."""
 
 from sqlalchemy import select
 from sqlalchemy.engine import Engine
 
-from app.db_load import clients, devis, facture_anomalies, factures_fournisseurs, poses
-from app.domain.alerts import InstallFacts, InvoicePriceFacts, QuoteFacts
+from app.db_load import (
+    clients,
+    devis,
+    devis_ancien_anomalies,
+    devis_anciens,
+    facture_anomalies,
+    factures_fournisseurs,
+    poses,
+)
+from app.domain.alerts import InstallFacts, InvoicePriceFacts, OldQuoteVatFacts, QuoteFacts
 from app.domain.invoices import PRICE_ABOVE_TARIFF
+from app.domain.old_quotes import REDUCED_FOR_NON_PRIVATE, REDUCED_WITHOUT_CERTIFICATE
 
 
 class SqlAlertRepository:
@@ -51,3 +60,16 @@ class SqlAlertRepository:
             rows = connection.execute(query).all()
         return [InvoicePriceFacts(file_id=row.fichier, number=row.numero, supplier=row.fournisseur,
                                   date=row.date_facture, detail=row.detail) for row in rows]
+
+    def old_quote_vat_anomalies(self) -> list[OldQuoteVatFacts]:
+        d, a = devis_anciens, devis_ancien_anomalies
+        query = (
+            select(a.c.code, d.c.fichier, d.c.numero, d.c.client, a.c.detail)
+            .join(d, d.c.fichier == a.c.fichier)
+            .where(a.c.code.in_((REDUCED_WITHOUT_CERTIFICATE, REDUCED_FOR_NON_PRIVATE)))
+            .order_by(d.c.fichier, a.c.rang)
+        )
+        with self._engine.connect() as connection:
+            rows = connection.execute(query).all()
+        return [OldQuoteVatFacts(rule=row.code, file_name=row.fichier, number=row.numero, client=row.client,
+                                 detail=row.detail) for row in rows]

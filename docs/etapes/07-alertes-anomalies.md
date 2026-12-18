@@ -19,10 +19,12 @@ Fonctions pures dans `app/domain/alerts.py`, seuils en constantes nommées (`AGR
 | `pose_depassement` | heures réelles > heures prévues + 20 % (exactement +20 % : pas d'alerte) | planning des poses |
 | `pose_sans_heures_reelles` | pose antérieure à aujourd'hui sans heures réelles | planning des poses |
 | `prix_facture_au_dessus_tarif` | ligne de facture fournisseur à plus de 5 % au-dessus du tarif d'achat (ajoutée à l'étape 9) | factures scannées |
+| `tva_reduite_sans_attestation` | vieux devis à 5,5 % dont l'attestation de TVA réduite n'est pas fournie (ajoutée à l'étape 10) | vieux devis PDF |
+| `tva_reduite_client_non_particulier` | vieux devis à TVA réduite pour un client non particulier (ajoutée à l'étape 10) | vieux devis PDF |
 
 Chaque alerte donne sa règle, la donnée qui l'a déclenchée (`ref` : fournisseur, n° de devis, ligne du planning), un message en français et les valeurs comparées (`facts`).
 
-Reportées : « accord non appliqué sur une facture » (remplacée à l'étape 9 par l'écart au tarif : aucune facture ne vient d'un fournisseur sous accord) et « devis à 5,5 % sans attestation » au sens strict (vieux devis PDF, #10).
+« Accord non appliqué sur une facture » a été remplacée à l'étape 9 par l'écart au tarif : aucune facture ne vient d'un fournisseur sous accord. « Devis à 5,5 % sans attestation » au sens strict est traitée sur les vieux devis PDF à l'étape 10.
 
 ## Route
 
