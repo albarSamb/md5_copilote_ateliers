@@ -1,5 +1,7 @@
 # Copilote Ateliers Michel
 
+[![tests](https://github.com/albarSamb/md5_copilote_ateliers/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/albarSamb/md5_copilote_ateliers/actions/workflows/tests.yml)
+
 Application web qui aide Bruno, menuisier RGE (cas et données fictifs, exercice pédagogique MD5 Data & IA), à piloter son atelier : questions au référentiel, tableau de bord, alertes, pré-devis.
 
 > En construction. Ce README sera complété à chaque étape (issue #13 pour la version finale).
@@ -26,6 +28,8 @@ python -m scripts.hash_password   # haché du mot de passe de Bruno, à mettre d
 uvicorn app.main:app --reload
 python -m pytest
 ```
+
+La même suite tourne dans GitHub Actions (`.github/workflows/tests.yml`) à chaque push et PR vers `develop` et `main`, sans secret : données fictives et doublures uniquement.
 
 Les données du pack ne sont pas versionnées : les placer dans `data/raw/`, puis charger le référentiel dans Neo4j et les devis dans Postgres :
 
