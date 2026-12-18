@@ -118,3 +118,9 @@ def test_frontend_is_served_at_root():
 
     assert response.status_code == 200
     assert "Atelier de Bruno" in response.text
+
+
+def test_login_page_tells_visitors_how_to_get_access():
+    response = client.get("/")
+
+    assert "demandez les identifiants à l'auteur du projet" in response.text
