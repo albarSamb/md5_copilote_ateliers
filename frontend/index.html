@@ -18,8 +18,25 @@
       <a href="#factures" data-view="factures">Factures fournisseurs</a>
       <a href="#pre-devis" data-view="pre-devis">Pré-devis</a>
     </nav>
+    <button id="logout" class="logout" type="button" hidden>Se déconnecter</button>
     <p class="note">Données fictives · exercice pédagogique MD5</p>
   </aside>
+
+  <div id="login" class="login" hidden>
+    <form id="login-form" class="card login-card">
+      <h2>Ateliers Michel</h2>
+      <label for="login-user">Identifiant</label>
+      <input id="login-user" name="user" autocomplete="username" required maxlength="100">
+      <label for="login-password">Mot de passe</label>
+      <div class="password-field">
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="200">
+        <button id="toggle-password" class="toggle-password" type="button" aria-label="Afficher le mot de passe"
+                aria-controls="login-password" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-7 0-11-7-11-7a19.6 19.6 0 0 1 5.1-5.9"/><path d="M9.9 5.2A9.9 9.9 0 0 1 12 5c7 0 11 7 11 7a19.8 19.8 0 0 1-2.2 3.2"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg></button>
+      </div>
+      <p id="login-error" class="ko" role="alert" hidden></p>
+      <button id="login-button" class="primary" type="submit">Se connecter</button>
+    </form>
+  </div>
 
   <main>
     <section id="view-accueil" class="view">

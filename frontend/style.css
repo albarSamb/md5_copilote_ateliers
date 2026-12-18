@@ -145,3 +145,25 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 @media print {
   .sidebar, .hint, #note-form, .pq-actions, #pq-add, #view-pre-devis > .card:last-child { display: none !important; }
 }
+
+/* ---------- Connexion ---------- */
+.login { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+  background: #f5f4f0; }
+.login[hidden] { display: none; }
+.login-card { width: min(360px, 90vw); display: flex; flex-direction: column; gap: 8px; }
+.login-card h2 { margin: 0 0 8px; }
+.login-card input { font: inherit; padding: 8px 10px; border: 1px solid #c9c5bb; border-radius: 6px; background: #faf9f6; }
+.login-card button { margin-top: 8px; }
+.logout { margin-top: 16px; padding: 8px 12px; border: 1px solid #3a4a57; border-radius: 6px; background: transparent;
+  color: #cfd8dc; font: inherit; cursor: pointer; text-align: left; }
+.logout[hidden] { display: none; }
+.logout:hover { color: #fff; border-color: #cfd8dc; }
+.password-field { position: relative; display: flex; }
+.password-field input { flex: 1; padding-right: 42px; }
+.toggle-password { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent;
+  color: #5b6770; cursor: pointer; }
+.toggle-password:hover, .toggle-password:focus-visible { color: #14202b; background: #ebe8e0; }
+.toggle-password svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; }
+.toggle-password svg[hidden] { display: none; }

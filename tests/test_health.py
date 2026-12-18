@@ -105,10 +105,12 @@ def test_unknown_api_path_returns_json_404():
     assert response.json() == {"detail": "Not Found"}
 
 
-def test_openapi_docs_are_served():
-    response = client.get("/api/docs")
+@pytest.mark.parametrize("path", ["/api/docs", "/api/redoc", "/api/openapi.json", "/docs", "/openapi.json"])
+def test_api_documentation_is_not_public(path):
+    # Decision #37: the documentation would list every route.
+    response = client.get(path)
 
-    assert response.status_code == 200
+    assert response.status_code == 404
 
 
 def test_frontend_is_served_at_root():
