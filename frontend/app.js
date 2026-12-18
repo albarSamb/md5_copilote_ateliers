@@ -763,12 +763,292 @@ async function loadInvoices() {
   }
 }
 
+// ---------- Pré-devis ----------
+
+const preQuote = { products: [], current: null, listed: false };
+const USAGE_LABELS = { residential: "habitation", professional: "local professionnel" };
+
+async function sendJson(url, method, body) {
+  const response = await fetch(url, {
+    method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = typeof data.detail === "string" ? data.detail : "Saisie invalide.";
+    throw new Error(response.status === 503 && !data.detail ? "Service indisponible." : detail);
+  }
+  return data;
+}
+
+function showPreQuoteError(id, message) {
+  const node = document.getElementById(id);
+  node.textContent = message;
+  node.hidden = !message;
+}
+
+async function loadProducts() {
+  if (preQuote.products.length) return;
+  preQuote.products = await getJson("/api/referentiel/produits?limit=50");
+  preQuote.products.sort((a, b) => a.ref.localeCompare(b.ref));
+}
+
+function productSelect(ref, disabled) {
+  const select = el("select");
+  select.append(new Option("— aucun produit —", ""));
+  preQuote.products.forEach((p) => select.append(new Option(`${p.ref} · ${p.designation || p.category}`, p.ref)));
+  if (ref && !preQuote.products.some((p) => p.ref === ref)) select.append(new Option(`${ref} (inconnu)`, ref));
+  select.value = ref || "";
+  select.disabled = disabled;
+  return select;
+}
+
+function lineRow(input, priced, locked) {
+  const row = el("tr");
+  const desc = el("input", null, "desc");
+  desc.value = input.description;
+  desc.maxLength = 300;
+  desc.disabled = locked;
+  const qty = el("input", null, "qty");
+  qty.type = "number";
+  qty.min = "0";
+  qty.step = "any";
+  qty.value = input.quantity ?? "";
+  qty.disabled = locked;
+  const remove = el("button", "✕", "secondary");
+  remove.type = "button";
+  remove.title = "Retirer la ligne";
+  remove.hidden = locked;
+  remove.addEventListener("click", () => row.remove());
+  const vat = priced && priced.vat_rate !== null ? `${String(priced.vat_rate).replace(".", ",")} %` : "—";
+  const cells = [el("td"), el("td"), el("td", null, "num"),
+    el("td", money(priced?.sale_price_ht), "num"), el("td", money(priced?.install_ht), "num"),
+    el("td", money(priced?.total_ht), "num"), el("td", vat, "num"), el("td")];
+  cells[0].append(desc);
+  cells[1].append(productSelect(input.ref, locked));
+  cells[2].append(qty);
+  cells[7].append(remove);
+  row.append(...cells);
+  return row;
+}
+
+function messageList(title, items, className) {
+  if (!items.length) return [];
+  const block = el("div");
+  block.append(el("h4", title));
+  const list = el("ul", null, className);
+  list.append(...items.map((item) => el("li", item)));
+  block.append(list);
+  return [block];
+}
+
+function showSheet(quote) {
+  preQuote.current = quote;
+  const locked = quote.status === "valide";
+  const p = quote.pricing;
+  document.getElementById("pq-sheet").hidden = false;
+  const banner = document.getElementById("pq-status");
+  banner.className = `pq-status ${locked ? "validated" : "draft"}`;
+  banner.textContent = locked
+    ? `Fiche n° ${quote.id} validée par Bruno le ${new Date(quote.validated_at).toLocaleString("fr-FR")} : prix figés.`
+    : `Fiche n° ${quote.id} : brouillon, non validé. Aucun prix ne doit partir chez le client avant validation.`;
+  const client = document.getElementById("pq-client");
+  client.value = quote.input.client || "";
+  client.disabled = locked;
+  const c = quote.input.context;
+  const dwelling = document.getElementById("pq-dwelling");
+  dwelling.value = c.dwelling_over_2_years === null ? "" : String(c.dwelling_over_2_years);
+  const usage = document.getElementById("pq-usage");
+  usage.value = c.usage || "";
+  [["pq-lift", c.floor_without_lift], ["pq-removal", c.full_removal], ["pq-centre", c.city_centre]]
+    .forEach(([id, on]) => { document.getElementById(id).checked = on; });
+  [dwelling, usage, ...["pq-lift", "pq-removal", "pq-centre"].map((id) => document.getElementById(id))]
+    .forEach((node) => { node.disabled = locked; });
+  document.querySelector("#pq-lines tbody").replaceChildren(
+    ...quote.input.lines.map((line, index) => lineRow(line, p.lines[index], locked)));
+
+  const totals = document.getElementById("pq-totals");
+  const parts = [el("span", `Total HT `), el("span", `TVA ${money(p.total_vat)}`), el("span", "Total TTC ")];
+  parts[0].append(el("strong", money(p.total_ht)));
+  parts[2].append(el("strong", money(p.total_ttc)));
+  if (p.surcharges.length) parts.push(el("span", `Majoration du temps de pose : +${p.surcharge_pct} %`));
+  totals.replaceChildren(...parts);
+  document.getElementById("pq-messages").replaceChildren(
+    ...messageList("À confirmer avec le client", quote.input.questions),
+    ...messageList("Points bloquants ou à vérifier", p.warnings, "ko"),
+    ...messageList("Pour information", p.infos));
+
+  document.getElementById("pq-add").hidden = locked;
+  document.getElementById("pq-recompute").hidden = locked;
+  const validate = document.getElementById("pq-validate");
+  validate.hidden = locked;
+  validate.title = p.complete ? "" : "Complétez produits, quantités et contexte, puis recalculez.";
+  document.getElementById("pq-print").hidden = !locked;
+  const seconds = quote.duration_ms === null ? "" : ` en ${(quote.duration_ms / 1000).toFixed(1).replace(".", ",")} s`;
+  document.getElementById("pq-meta").textContent =
+    `Lu par ${quote.model || "le modèle"}${seconds} · prix, TVA et majorations calculés par le code (référentiel).`;
+  showPreQuoteError("pq-error", "");
+}
+
+function collectInput() {
+  const flag = (id) => document.getElementById(id).checked;
+  const dwelling = document.getElementById("pq-dwelling").value;
+  const lines = [...document.querySelectorAll("#pq-lines tbody tr")].map((row) => {
+    const qty = row.querySelector("input.qty").value;
+    return {
+      description: row.querySelector("input.desc").value.trim() || "ouvrage",
+      ref: row.querySelector("select").value || null,
+      quantity: qty === "" ? null : Number(qty),
+    };
+  });
+  return {
+    client: document.getElementById("pq-client").value.trim() || null,
+    context: {
+      dwelling_over_2_years: dwelling === "" ? null : dwelling === "true",
+      usage: document.getElementById("pq-usage").value || null,
+      floor_without_lift: flag("pq-lift"), full_removal: flag("pq-removal"), city_centre: flag("pq-centre"),
+    },
+    lines,
+    questions: preQuote.current.input.questions,
+  };
+}
+
+async function saveSheet() {
+  const quote = await sendJson(`/api/pre-devis/${preQuote.current.id}`, "PUT", collectInput());
+  showSheet(quote);
+  return quote;
+}
+
+async function listPreQuotes() {
+  const quotes = await getJson("/api/pre-devis");
+  const list = document.getElementById("pq-list");
+  if (!quotes.length) {
+    list.replaceChildren(el("li", "Aucune fiche pour l'instant.", "meta"));
+    return;
+  }
+  list.replaceChildren(...quotes.map((q) => {
+    const item = el("li");
+    const link = el("a", `Fiche n° ${q.id} · ${q.client || "client non précisé"}`);
+    link.href = "#pre-devis";
+    link.addEventListener("click", async (event) => {
+      event.preventDefault();
+      try {
+        await loadProducts();
+        showSheet(await getJson(`/api/pre-devis/${q.id}`));
+      } catch (failure) {
+        showPreQuoteError("pq-error", failure.message);
+      }
+    });
+    item.append(link, ` · ${new Date(q.created_at).toLocaleDateString("fr-FR")} · ${money(q.total_ht)} HT · `
+      + (q.status === "valide" ? "validée" : q.complete ? "brouillon complet" : "brouillon à compléter"));
+    return item;
+  }));
+}
+
+function setupDictation() {
+  const button = document.getElementById("dictate");
+  const statusNode = document.getElementById("dictate-status");
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    button.disabled = true;
+    statusNode.textContent = "Dictée non disponible dans ce navigateur (Chrome ou Edge requis).";
+    return;
+  }
+  const recognition = new Recognition();
+  recognition.lang = "fr-FR";
+  recognition.continuous = true;
+  recognition.interimResults = false;
+  let listening = false;
+  recognition.addEventListener("result", (event) => {
+    const note = document.getElementById("note");
+    for (let i = event.resultIndex; i < event.results.length; i += 1) {
+      if (event.results[i].isFinal) note.value = `${note.value}${note.value ? " " : ""}${event.results[i][0].transcript.trim()}`;
+    }
+  });
+  recognition.addEventListener("end", () => {
+    listening = false;
+    button.textContent = "🎤 Dicter";
+    statusNode.textContent = "";
+  });
+  recognition.addEventListener("error", (event) => {
+    statusNode.textContent = `Dictée interrompue (${event.error}).`;
+  });
+  button.addEventListener("click", () => {
+    if (listening) {
+      recognition.stop();
+      return;
+    }
+    listening = true;
+    button.textContent = "⏹ Arrêter";
+    statusNode.textContent = "Parlez : la transcription s'ajoute à la note.";
+    recognition.start();
+  });
+}
+
+function setupPreQuote() {
+  setupDictation();
+  document.getElementById("note-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = event.target.querySelector("button[type=submit]");
+    button.disabled = true;
+    button.textContent = "Lecture de la note…";
+    showPreQuoteError("note-error", "");
+    try {
+      await loadProducts();
+      showSheet(await sendJson("/api/pre-devis", "POST", { note: document.getElementById("note").value }));
+      listPreQuotes();
+    } catch (failure) {
+      showPreQuoteError("note-error", failure.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Préparer la fiche";
+    }
+  });
+  document.getElementById("pq-add").addEventListener("click", () => {
+    document.querySelector("#pq-lines tbody").append(lineRow({ description: "", ref: null, quantity: 1 }, null, false));
+  });
+  document.getElementById("pq-recompute").addEventListener("click", async () => {
+    try {
+      await saveSheet();
+      listPreQuotes();
+    } catch (failure) {
+      showPreQuoteError("pq-error", failure.message);
+    }
+  });
+  document.getElementById("pq-validate").addEventListener("click", async () => {
+    try {
+      const saved = await saveSheet();
+      if (!saved.pricing.complete) {
+        showPreQuoteError("pq-error", "Fiche incomplète : corrigez les points bloquants, puis validez.");
+        return;
+      }
+      if (!window.confirm(`Valider la fiche n° ${saved.id} pour ${money(saved.pricing.total_ttc)} TTC ? Les prix seront figés.`)) return;
+      showSheet(await sendJson(`/api/pre-devis/${saved.id}/valider`, "POST"));
+      listPreQuotes();
+    } catch (failure) {
+      showPreQuoteError("pq-error", failure.message);
+    }
+  });
+  document.getElementById("pq-print").addEventListener("click", () => window.print());
+}
+
+async function loadPreQuotes() {
+  if (preQuote.listed) return;
+  preQuote.listed = true;
+  try {
+    await listPreQuotes();
+  } catch (failure) {
+    preQuote.listed = false;
+    document.getElementById("pq-list").replaceChildren(el("li", failure.message, "ko"));
+  }
+}
+
 function onViewChange() {
   showView();
   if (location.hash === "#tableau-de-bord") loadDashboard();
   if (location.hash === "#comptabilite") loadAccounting();
   if (location.hash === "#alertes") loadAlerts();
   if (location.hash === "#factures") loadInvoices();
+  if (location.hash === "#pre-devis") loadPreQuotes();
 }
 
 window.addEventListener("hashchange", onViewChange);
@@ -776,3 +1056,4 @@ onViewChange();
 showHealth();
 setupQuestion();
 setupDashboard();
+setupPreQuote();

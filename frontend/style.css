@@ -118,3 +118,30 @@ details summary { cursor: pointer; margin-top: 8px; color: #52606d; }
 .week-nav button { cursor: pointer; }
 .filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
 .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #52606d; }
+
+#view-pre-devis .card.wide, #view-pre-devis .hint { max-width: 1100px; }
+.pq-form { display: flex; flex-direction: column; gap: 10px; }
+.pq-form label { font-weight: 600; }
+.pq-form textarea, #pq-sheet input, #pq-sheet select { font: inherit; padding: 6px 8px; border: 1px solid #c9c5bb; border-radius: 6px; }
+.pq-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+button.primary, button.secondary { padding: 8px 18px; border-radius: 6px; font: inherit; cursor: pointer; }
+button.primary { border: 0; background: #1b6b5a; color: #fff; }
+button.secondary { border: 1px solid #c9c5bb; background: #faf9f6; color: #1f2933; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+.pq-status { padding: 8px 12px; border-radius: 6px; font-weight: 600; margin-top: 0; }
+.pq-status.draft { background: #fdf1ec; color: #8a3414; }
+.pq-status.validated { background: #eaf4f0; color: #1b6b5a; }
+.pq-client { display: flex; gap: 8px; align-items: center; font-weight: 600; margin-bottom: 10px; }
+.pq-context { display: flex; flex-wrap: wrap; gap: 14px; border: 1px solid #e0ddd5; border-radius: 6px; margin-bottom: 12px; }
+.pq-context label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.pq-context label.check { flex-direction: row; align-items: center; }
+#pq-lines input.desc { width: 100%; min-width: 180px; }
+#pq-lines input.qty { width: 5em; text-align: right; }
+#pq-lines select { max-width: 260px; }
+.pq-totals { display: flex; flex-wrap: wrap; gap: 18px; margin: 12px 0; font-size: 1.05rem; }
+.pq-totals strong { font-size: 1.2rem; }
+.pq-list li { margin: 4px 0; }
+.pq-list a { color: #1b6b5a; }
+@media print {
+  .sidebar, .hint, #note-form, .pq-actions, #pq-add, #view-pre-devis > .card:last-child { display: none !important; }
+}

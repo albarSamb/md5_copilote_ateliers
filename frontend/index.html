@@ -16,7 +16,7 @@
       <a href="#question" data-view="question">Question au référentiel</a>
       <a href="#alertes" data-view="alertes">Alertes</a>
       <a href="#factures" data-view="factures">Factures fournisseurs</a>
-      <span class="soon">Pré-devis</span>
+      <a href="#pre-devis" data-view="pre-devis">Pré-devis</a>
     </nav>
     <p class="note">Données fictives · exercice pédagogique MD5</p>
   </aside>
@@ -116,6 +116,65 @@
       <p id="alerts-error" class="ko" hidden></p>
       <p id="alerts-summary" class="meta"></p>
       <div id="alert-groups"></div>
+    </section>
+
+    <section id="view-pre-devis" class="view" hidden>
+      <h2>Pré-devis</h2>
+      <p class="hint">Collez ou dictez la note de visite. L'IA repère les ouvrages, les quantités et le contexte ;
+        les prix, la TVA et les majorations sont calculés par le code à partir du référentiel. Rien n'est envoyé :
+        vous corrigez la fiche, puis vous la validez.</p>
+
+      <form id="note-form" class="card wide pq-form">
+        <label for="note">Note de chantier</label>
+        <textarea id="note" maxlength="3000" rows="6" required
+          placeholder="Ex. : Gaudin, maison 1978 : baie 240 alu, 3 VR élec, accès étroit"></textarea>
+        <div class="pq-actions">
+          <button type="submit" class="primary">Préparer la fiche</button>
+          <button type="button" id="dictate" class="secondary">🎤 Dicter</button>
+          <span id="dictate-status" class="meta"></span>
+        </div>
+        <p id="note-error" class="ko" hidden></p>
+      </form>
+
+      <section id="pq-sheet" class="card wide" hidden>
+        <p id="pq-status" class="pq-status"></p>
+        <label class="pq-client">Client <input id="pq-client" maxlength="200"></label>
+        <fieldset class="pq-context">
+          <legend>Contexte du chantier</legend>
+          <label>Logement achevé depuis plus de 2 ans
+            <select id="pq-dwelling"><option value="">Non précisé</option><option value="true">Oui</option>
+              <option value="false">Non</option></select></label>
+          <label>Usage
+            <select id="pq-usage"><option value="">Non précisé</option><option value="residential">Habitation</option>
+              <option value="professional">Local professionnel</option></select></label>
+          <label class="check"><input type="checkbox" id="pq-lift"> Étage sans ascenseur / accès difficile</label>
+          <label class="check"><input type="checkbox" id="pq-removal"> Dépose totale</label>
+          <label class="check"><input type="checkbox" id="pq-centre"> Hyper-centre / ABF</label>
+        </fieldset>
+        <div class="table-scroll">
+          <table class="data" id="pq-lines">
+            <thead><tr><th>Ouvrage (note)</th><th>Produit du référentiel</th><th class="num">Qté</th>
+              <th class="num">Fourniture HT</th><th class="num">Pose HT</th><th class="num">Total HT</th>
+              <th class="num">TVA</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button type="button" id="pq-add" class="secondary">+ Ajouter une ligne</button>
+        <div id="pq-totals" class="pq-totals"></div>
+        <div id="pq-messages"></div>
+        <div class="pq-actions">
+          <button type="button" id="pq-recompute" class="secondary">Recalculer</button>
+          <button type="button" id="pq-validate" class="primary">Valider la fiche</button>
+          <button type="button" id="pq-print" class="secondary" hidden>Imprimer</button>
+        </div>
+        <p id="pq-error" class="ko" hidden></p>
+        <p id="pq-meta" class="meta"></p>
+      </section>
+
+      <section class="card wide">
+        <h3>Dernières fiches</h3>
+        <ul id="pq-list" class="pq-list"></ul>
+      </section>
     </section>
 
     <section id="view-factures" class="view" hidden>
