@@ -7,11 +7,12 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+from app.accounting_queries import SqlAccountingRepository
 from app.dashboard_queries import SqlDashboardRepository
 from app.db import get_engine
 from app.domain.quotes import QUOTE_YEAR
 from app.routers.devis import DATABASE_UNAVAILABLE, run_query
-from app.schemas import KpisOut, MonthlyRevenueOut, WeekInstallsOut
+from app.schemas import InstallHoursOut, KpisOut, MonthlyRevenueOut, ReconciliationOut, WeekInstallsOut
 
 router = APIRouter(prefix="/dashboard", tags=["tableau de bord"])
 
@@ -42,6 +43,25 @@ def monthly_revenue(
 ) -> MonthlyRevenueOut:
     """Signed revenue HT per month of the quote date, the twelve months of ``year``."""
     return MonthlyRevenueOut(**run_query(repository.monthly, year))
+
+
+def get_accounting_repository() -> SqlAccountingRepository:
+    engine = get_engine()
+    if engine is None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=DATABASE_UNAVAILABLE)
+    return SqlAccountingRepository(engine)
+
+
+@router.get("/rapprochement", response_model=ReconciliationOut)
+def reconciliation(repository: SqlAccountingRepository = Depends(get_accounting_repository)) -> ReconciliationOut:
+    """Signed quotes HT vs invoiced (sales account 706) by client, and identified client transfers."""
+    return ReconciliationOut(**run_query(repository.reconciliation))
+
+
+@router.get("/heures", response_model=InstallHoursOut)
+def install_hours(repository: SqlDashboardRepository = Depends(get_dashboard_repository)) -> InstallHoursOut:
+    """Planned vs actual installation hours."""
+    return InstallHoursOut(**run_query(repository.install_hours))
 
 
 @router.get("/chantiers", response_model=WeekInstallsOut)

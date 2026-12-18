@@ -101,6 +101,27 @@ class SqlDashboardRepository:
             )
         return {"year": year, "months": months, "quotes_without_date": without_date}
 
+    def install_hours(self) -> dict:
+        """Planned vs actual hours; the comparison only uses installs whose actual hours are known."""
+        with self._engine.connect() as connection:
+            rows = connection.execute(select(poses.c.heures_prevues, poses.c.heures_reelles)).all()
+        planned = [Decimal(p) for p, _ in rows]
+        done = [(Decimal(p), Decimal(a)) for p, a in rows if a is not None]
+        overruns = [a - p for p, a in done if a > p]
+        planned_done = sum((p for p, _ in done), Decimal(0))
+        actual = sum((a for _, a in done), Decimal(0))
+        return {
+            "installs": len(rows),
+            "planned_hours": float(sum(planned, Decimal(0))),
+            "with_actual": len(done),
+            "missing_actual": len(rows) - len(done),
+            "planned_hours_with_actual": float(planned_done),
+            "actual_hours": float(actual),
+            "gap_hours": float(actual - planned_done),
+            "overruns": len(overruns),
+            "overrun_hours": float(sum(overruns, Decimal(0))),
+        }
+
     def week_installs(self, year: int, week: int) -> dict:
         try:
             start = date.fromisocalendar(year, week, 1)

@@ -39,7 +39,7 @@ Le fichier n'indique pas HT ou TTC. Il faut le savoir dès qu'on calcule un chif
 | Les montants sont des multiples des prix de vente des « tarifs perso » | 1 836 = 3 × 612 (fenêtre PVC) ; 2 160 = 4 × 540 (fenêtre alu) ; 1 780 = 2 × 890 (porte-fenêtre PVC) |
 | Ces prix de vente sont HT : ils valent tous prix d'achat HT × le même coefficient | 379,44 × 1,613 = 612 ; 334,80 × 1,613 = 540 |
 
-La colonne s'appelle donc `montant_ht`. À confirmer à l'étape #6 en rapprochant les devis signés des écritures de ventes.
+La colonne s'appelle donc `montant_ht`. L'étape #6 n'a pas pu le confirmer : aucune facture de la comptabilité n'a le montant d'un devis, ni HT ni TTC (voir [06-compta-planning.md](06-compta-planning.md)). L'hypothèse HT repose donc sur les trois constats ci-dessus.
 
 ### Autres règles validées
 
@@ -110,7 +110,7 @@ Vérification sur la base Render (18/12/2026) : `status=signe` → 30 devis, `cl
 
 ## Limites
 
-- Montants HT et dates 2026 : hypothèses déduites des données, à confirmer à l'étape #6 (rapprochement compta).
+- Montants HT et dates 2026 : hypothèses déduites des données ; la comptabilité (étape #6) ne permet ni de les confirmer ni de les infirmer.
 - Les `doublon_suspect` ne sont pas tranchés : Bruno décide ; ils comptent dans les totaux.
 - Le chargement remplace tout le contenu des tables : une correction faite directement en base serait perdue au prochain chargement (le fichier reste la source).
 - Un client écrit de deux façons différentes (au-delà des accents, majuscules et ponctuation) compterait comme deux clients.

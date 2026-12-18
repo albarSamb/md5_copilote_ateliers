@@ -197,6 +197,62 @@ class WeekInstallsOut(BaseModel):
     planned_hours: float
 
 
+class ClientReconciliationOut(BaseModel):
+    client: str
+    signed_ht: float
+    invoiced: float
+    invoices: int
+    gap: float
+
+
+class ReconciliationOut(BaseModel):
+    signed_ht: float
+    invoiced: float
+    invoices: int
+    collected: float
+    collected_entries: int
+    clients: list[ClientReconciliationOut]
+
+
+class InstallHoursOut(BaseModel):
+    installs: int
+    planned_hours: float
+    with_actual: int
+    missing_actual: int
+    planned_hours_with_actual: float
+    actual_hours: float
+    gap_hours: float
+    overruns: int
+    overrun_hours: float
+
+
+class FlaggedEntryOut(BaseModel):
+    line: int
+    journal: str
+    piece_ref: str | None
+    label: str
+    debit: float | None
+    credit: float | None
+
+
+class EntryAnomalyOut(BaseModel):
+    code: str
+    count: int
+    entries: list[FlaggedEntryOut]
+
+
+class RejectedEntryOut(BaseModel):
+    line: int
+    reason: str
+
+
+class AccountingQualityOut(BaseModel):
+    entries: int
+    entries_with_anomaly: int
+    anomalies: list[EntryAnomalyOut]
+    rejected: list[RejectedEntryOut]
+
+
 class QuoteQualityOut(BaseModel):
     quotes: int
     quotes_without_anomaly: int

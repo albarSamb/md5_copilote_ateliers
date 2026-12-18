@@ -452,6 +452,26 @@ async function loadQuotes() {
   }));
 }
 
+function signedHours(value) {
+  return `${value > 0 ? "+" : ""}${hours(value)}`;
+}
+
+function showInstallHours(h) {
+  document.getElementById("hours-kpis").replaceChildren(
+    kpiTile("Heures prévues", hours(h.planned_hours), `${h.installs} poses`,
+      "Somme des heures prévues de toutes les poses du planning."),
+    kpiTile("Réel / prévu", `${hours(h.actual_hours)} / ${hours(h.planned_hours_with_actual)}`,
+      `sur ${h.with_actual} poses saisies`,
+      "Heures réelles et heures prévues, sur les seules poses dont le réel est saisi."),
+    kpiTile("Écart", signedHours(h.gap_hours), "réel − prévu",
+      "Heures réelles moins heures prévues, sur les poses dont le réel est saisi."),
+    kpiTile("Dépassements", `${h.overruns} poses`, `${signedHours(h.overrun_hours)} au total`,
+      "Poses où le réel dépasse le prévu, et somme de ces dépassements."),
+    kpiTile("Réel non saisi", `${h.missing_actual} poses`, "hors écart",
+      "Poses sans heures réelles : non comptées dans l'écart ni les dépassements."),
+  );
+}
+
 async function loadDashboard() {
   if (dashboard.loaded) return;
   dashboard.loaded = true;
@@ -459,6 +479,7 @@ async function loadDashboard() {
   const results = await Promise.allSettled([
     getJson("/api/dashboard/kpis").then(showKpis),
     getJson("/api/dashboard/ca-mensuel").then(showMonthly),
+    getJson("/api/dashboard/heures").then(showInstallHours),
     loadWeek(),
     loadQuotes(),
   ]);
@@ -482,9 +503,112 @@ function setupDashboard() {
   form.addEventListener("submit", (event) => event.preventDefault());
 }
 
+// ---------- Comptabilité ----------
+
+const JOURNAL_LABELS = { VE: "Ventes", AC: "Achats", BQ: "Banque" };
+
+const ENTRY_ANOMALY_LABELS = {
+  avoir_au_debit: "Avoir fournisseur passé au débit (attendu au crédit)",
+  debit_et_credit: "Débit et crédit remplis sur la même ligne",
+  libelle_incertain: "Libellé incertain (« ? »)",
+  montant_absent: "Ni débit ni crédit",
+  sens_douteux: "Sens douteux (vente au débit, sortie de banque au débit, virement client au crédit)",
+  client_inconnu: "Vente sans client lisible",
+};
+
+const cents = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const accounting = { loaded: false };
+
+function showAccountingError(message) {
+  const notice = document.getElementById("compta-error");
+  notice.textContent = message;
+  notice.hidden = !message;
+}
+
+function signedEuros(value) {
+  return `${value > 0 ? "+" : ""}${cents.format(value)}`;
+}
+
+function showReconciliation(r) {
+  document.getElementById("compta-kpis").replaceChildren(
+    kpiTile("Signé (devis)", cents.format(r.signed_ht), "suivi des devis, HT",
+      "Somme HT des devis signés du suivi (les « ok » comptent comme signés)."),
+    kpiTile("Facturé", cents.format(r.invoiced), `${r.invoices} factures`,
+      "Somme des crédits du journal des ventes (compte 706), écritures sans anomalie."),
+    kpiTile("Encaissé identifié", cents.format(r.collected), `${r.collected_entries} virements clients`,
+      "Virements « VIR CLIENT » au débit de la banque, sans anomalie. Les autres virements sont à vérifier."),
+  );
+  document.querySelector("#clients-table tbody").replaceChildren(...r.clients.map((client) => {
+    const row = el("tr");
+    row.append(el("td", client.client), el("td", cents.format(client.signed_ht), "num"),
+      el("td", cents.format(client.invoiced), "num"), el("td", client.invoices, "num"),
+      el("td", signedEuros(client.gap), "num"));
+    return row;
+  }));
+}
+
+function entryRow(entry) {
+  const row = el("tr");
+  row.append(el("td", entry.line, "num"), el("td", JOURNAL_LABELS[entry.journal] || entry.journal),
+    el("td", entry.piece_ref || "—", "nowrap"), el("td", entry.label),
+    el("td", entry.debit === null ? "—" : cents.format(entry.debit), "num"),
+    el("td", entry.credit === null ? "—" : cents.format(entry.credit), "num"));
+  return row;
+}
+
+function anomalyGroup(anomaly) {
+  const group = el("details");
+  group.append(el("summary", `${ENTRY_ANOMALY_LABELS[anomaly.code] || anomaly.code} : ${anomaly.count}`));
+  const table = el("table", null, "data");
+  const head = el("thead");
+  const headRow = el("tr");
+  ["Ligne", "Journal", "Pièce", "Libellé", "Débit", "Crédit"].forEach((title, index) => {
+    headRow.append(el("th", title, [0, 4, 5].includes(index) ? "num" : undefined));
+  });
+  head.append(headRow);
+  const body = el("tbody");
+  body.append(...anomaly.entries.map(entryRow));
+  table.append(head, body);
+  group.append(table);
+  return group;
+}
+
+function showAccountingQuality(q) {
+  document.getElementById("quality-summary").textContent =
+    `${q.entries_with_anomaly} écritures sur ${q.entries} à vérifier (une écriture peut avoir plusieurs motifs)`
+    + (q.rejected.length ? ` · ${q.rejected.length} lignes illisibles non chargées` : "")
+    + ". Numéro de ligne = ligne du fichier du cabinet.";
+  const groups = q.anomalies.map(anomalyGroup);
+  if (q.rejected.length) {
+    const rejected = el("details");
+    rejected.append(el("summary", `Lignes illisibles : ${q.rejected.length}`));
+    const list = el("ul");
+    list.append(...q.rejected.map((line) => el("li", `Ligne ${line.line} : ${line.reason}`)));
+    rejected.append(list);
+    groups.push(rejected);
+  }
+  document.getElementById("quality-groups").replaceChildren(...groups);
+}
+
+async function loadAccounting() {
+  if (accounting.loaded) return;
+  accounting.loaded = true;
+  showAccountingError("");
+  const results = await Promise.allSettled([
+    getJson("/api/dashboard/rapprochement").then(showReconciliation),
+    getJson("/api/compta/qualite").then(showAccountingQuality),
+  ]);
+  const failure = results.find((result) => result.status === "rejected");
+  if (failure) {
+    accounting.loaded = false;
+    showAccountingError(`${failure.reason.message} Rechargez la page dans un instant.`);
+  }
+}
+
 function onViewChange() {
   showView();
   if (location.hash === "#tableau-de-bord") loadDashboard();
+  if (location.hash === "#comptabilite") loadAccounting();
 }
 
 window.addEventListener("hashchange", onViewChange);
