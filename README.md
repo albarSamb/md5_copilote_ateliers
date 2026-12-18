@@ -26,10 +26,16 @@ uvicorn app.main:app --reload
 python -m pytest
 ```
 
-Les données du pack ne sont pas versionnées : les placer dans `data/raw/` pour lancer les scripts de chargement (étapes suivantes).
+Les données du pack ne sont pas versionnées : les placer dans `data/raw/`, puis charger le référentiel dans Neo4j :
+
+```bash
+python -m scripts.load_graph --dry-run   # lecture et validation seules
+python -m scripts.load_graph             # écriture dans Neo4j (relançable sans doublon)
+```
 
 ## Étapes
 
 | # | Étape | Doc |
 | --- | --- | --- |
 | 1 | Squelette et déploiement | [docs/etapes/01-squelette-deploiement.md](docs/etapes/01-squelette-deploiement.md) |
+| 2 | Graphe du référentiel et TVA | [docs/etapes/02-graphe-referentiel.md](docs/etapes/02-graphe-referentiel.md) |
