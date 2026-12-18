@@ -279,3 +279,55 @@ class QuoteQualityOut(BaseModel):
     quotes_without_anomaly: int
     anomalies: list[AnomalyCountOut]
     excluded_rows: list[ExcludedRowOut]
+
+
+class InvoiceLineOut(BaseModel):
+    position: int
+    ref: str
+    designation: str | None
+    quantity: float | None
+    unit_price_ht: float | None
+    line_total: float | None
+    tariff_ref: str | None
+    tariff_price: float | None
+    gap_pct: float | None
+
+
+class InvoiceAnomalyOut(BaseModel):
+    code: str
+    detail: str
+
+
+class InvoiceOut(BaseModel):
+    file_id: str
+    reader: str
+    supplier: str | None
+    number: str | None
+    date: date | None
+    total_ht: float | None
+    vat_rate: float | None
+    vat: float | None
+    total_ttc: float | None
+    computed_total_ht: float | None
+    notes: list[str]
+    lines: list[InvoiceLineOut]
+    anomalies: list[InvoiceAnomalyOut]
+
+
+class ReaderScoreOut(BaseModel):
+    family: str
+    correct: int
+    fields: int
+
+
+class ReaderComparisonOut(BaseModel):
+    reader: str
+    correct: int
+    fields: int
+    mean_seconds: float | None
+    families: list[ReaderScoreOut]
+
+
+class InvoicesOut(BaseModel):
+    invoices: list[InvoiceOut]
+    comparison: list[ReaderComparisonOut]

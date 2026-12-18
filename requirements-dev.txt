@@ -2,3 +2,5 @@
 pytest==9.2.0
 # Local data loading scripts only (scripts/), not needed by the deployed app
 openpyxl==3.1.5
+# Classic OCR baseline for the scanned invoices (eval/compare_invoices.py only; the app uses the VLM)
+rapidocr-onnxruntime==1.2.3

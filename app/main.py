@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.graph.neo4j_client import close_driver
-from app.routers import alertes, ask, compta, dashboard, devis, health, referentiel
+from app.routers import alertes, ask, compta, dashboard, devis, factures, health, referentiel
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -21,6 +21,7 @@ api.include_router(devis.router)
 api.include_router(dashboard.router)
 api.include_router(compta.router)
 api.include_router(alertes.router)
+api.include_router(factures.router)
 
 
 @asynccontextmanager

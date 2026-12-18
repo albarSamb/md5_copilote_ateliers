@@ -1,6 +1,7 @@
 """Alerts route on the dashboard dataset (in-memory SQLite) and a fake graph."""
 
 from datetime import date
+from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,9 +10,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 
 from app.alert_queries import SqlAlertRepository
-from app.db_load import load_planning, load_quotes
+from app.db_load import load_invoices, load_planning, load_quotes
+from app.domain.invoices import Invoice, InvoiceLine, ReadInvoice, check_invoice
 from app.domain.planning import clean_planning
-from app.domain.quotes import clean_quotes
+from app.domain.quotes import Tariff, clean_quotes
 from app.ingest.quotes import QuoteWorkbook
 from app.main import api, app
 from app.routers import alertes as alert_router
@@ -78,6 +80,7 @@ def test_alerts_are_grouped_by_rule_in_a_fixed_order(use):
     assert list(_counts(body).items()) == [
         ("accord_expire", 1), ("accord_bientot_expire", 1), ("devis_a_relancer", 3),
         ("tva_reduite_sans_rge", 0), ("pose_depassement", 2), ("pose_sans_heures_reelles", 1),
+        ("prix_facture_au_dessus_tarif", 0),
     ]
     assert body["total"] == 8
     groups = {group["rule"]: group for group in body["groups"]}
@@ -140,3 +143,25 @@ def test_no_database_configured_gives_503(monkeypatch):
         assert client.get("/api/alertes").status_code == 503
     finally:
         api.dependency_overrides.clear()
+
+
+def test_invoice_billed_above_tariff_gives_an_alert(use, engine):
+    use(FakeCatalog([]), quotes=[], installs=[])
+    tariff = Tariff(ref="VB-BOIS", designation="Volet battant bois", purchase_price_ht=Decimal("50.00"),
+                    sale_price=None, sale_price_approx=False, supplier="KPRO", supplier_source=None,
+                    update_source=None)
+    invoice = Invoice(supplier="KPRO Menuiseries", number="FA0001", date=date(2026, 3, 2),
+                      lines=(InvoiceLine("VB-BOIS", "Volet", Decimal("2"), Decimal("53.10")),),
+                      total_ht=Decimal("106.20"), vat_rate=Decimal("20"), vat=Decimal("21.24"),
+                      total_ttc=Decimal("127.44"))
+    load_invoices(engine, [ReadInvoice("20260001", "vlm", invoice, check_invoice(invoice, [tariff]))], [])
+
+    body = client.get("/api/alertes").json()
+
+    group = {g["rule"]: g for g in body["groups"]}["prix_facture_au_dessus_tarif"]
+    assert group["count"] == 1
+    assert group["alerts"][0]["ref"] == "FA0001"
+    assert group["alerts"][0]["message"] == (
+        "Facture FA0001 (KPRO Menuiseries) du 02/03/2026 : "
+        "ligne 1 VB-BOIS : 53,10 € HT pour un tarif de 50,00 € (+6,2 %).")
+    assert group["alerts"][0]["facts"] == {"file": "20260001", "supplier": "KPRO Menuiseries", "date": "2026-03-02"}

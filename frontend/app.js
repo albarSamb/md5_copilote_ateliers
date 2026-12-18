@@ -650,11 +650,125 @@ async function loadAlerts() {
   }
 }
 
+// ---------- Factures fournisseurs ----------
+
+const READER_LABELS = { vlm: "VLM (modèle de vision)", ocr: "OCR classique" };
+const INVOICE_ANOMALY_LABELS = {
+  prix_au_dessus_tarif: "prix au-dessus du tarif",
+  reference_inconnue: "référence inconnue",
+  mention_avoir: "avoir mentionné",
+  mention_paiement: "paiement mentionné",
+  date_paiement_incoherente: "date de paiement incohérente",
+  total_ht_incoherent: "total HT incohérent",
+  tva_incoherente: "TVA incohérente",
+  ttc_incoherent: "total TTC incohérent",
+  champ_absent: "champ illisible",
+  ligne_incomplete: "ligne incomplète",
+  aucune_ligne: "aucune ligne lue",
+};
+const PRICE_ALERT_PCT = 5;
+const invoicesView = { loaded: false };
+
+function money(value) {
+  return value === null || value === undefined ? "—" : cents.format(value);
+}
+
+function showReaders(comparison) {
+  const table = document.getElementById("readers-table");
+  const families = comparison.length ? comparison[0].families.map((f) => f.family) : [];
+  const headRow = el("tr");
+  headRow.append(el("th", "Lecteur"), el("th", "Total", "num"),
+    ...families.map((name) => el("th", name, "num")), el("th", "Temps moyen", "num"));
+  table.tHead.replaceChildren(headRow);
+  table.tBodies[0].replaceChildren(...comparison.map((reader) => {
+    const row = el("tr");
+    row.append(el("td", READER_LABELS[reader.reader] || reader.reader),
+      el("td", `${reader.correct}/${reader.fields}`, "num"),
+      ...reader.families.map((f) => el("td", `${f.correct}/${f.fields}`, f.correct < f.fields ? "num ko" : "num")),
+      el("td", reader.mean_seconds === null ? "—" : `${reader.mean_seconds.toFixed(1).replace(".", ",")} s`,
+        "num"));
+    return row;
+  }));
+}
+
+function invoiceLineRow(line) {
+  const row = el("tr");
+  const gap = line.gap_pct === null ? "—" : `${line.gap_pct > 0 ? "+" : ""}${line.gap_pct.toFixed(1).replace(".", ",")} %`;
+  row.append(
+    el("td", line.ref, "nowrap"), el("td", line.designation || ""),
+    el("td", line.quantity === null ? "—" : line.quantity, "num"),
+    el("td", money(line.unit_price_ht), "num"), el("td", money(line.line_total), "num"),
+    el("td", line.tariff_price === null ? "hors tarif" : money(line.tariff_price), "num"),
+    el("td", gap, line.gap_pct !== null && line.gap_pct > PRICE_ALERT_PCT ? "num ko" : "num"),
+  );
+  return row;
+}
+
+function invoiceCard(invoice) {
+  const card = el("details", null, "card wide alert-group");
+  card.open = invoice.anomalies.length > 0;
+  const when = invoice.date ? dateFormat.format(localDate(invoice.date)) : "date illisible";
+  const summary = el("summary",
+    `${invoice.number || invoice.file_id} · ${invoice.supplier || "fournisseur illisible"} · ${when} · `
+    + `${money(invoice.total_ttc)} TTC`);
+  summary.append(el("span", invoice.anomalies.length, invoice.anomalies.length ? "count" : "count zero"));
+  card.append(summary);
+
+  const table = el("table", null, "data");
+  const head = el("thead");
+  const headRow = el("tr");
+  ["Réf.", "Désignation", "Qté", "PU HT", "Total HT", "Tarif Bruno", "Écart"].forEach((title, index) => {
+    headRow.append(el("th", title, index >= 2 ? "num" : undefined));
+  });
+  head.append(headRow);
+  const body = el("tbody");
+  body.append(...invoice.lines.map(invoiceLineRow));
+  const wrap = el("div", null, "table-scroll");
+  table.append(head, body);
+  wrap.append(table);
+  card.append(wrap);
+  card.append(el("p",
+    `Total HT lu ${money(invoice.total_ht)}, recalculé ${money(invoice.computed_total_ht)} · `
+    + `TVA ${invoice.vat_rate === null ? "—" : `${invoice.vat_rate} %`} ${money(invoice.vat)} · `
+    + `fichier scan_…${invoice.file_id}`, "meta"));
+  if (invoice.anomalies.length) {
+    const list = el("ul");
+    list.append(...invoice.anomalies.map((a) => el("li",
+      `${INVOICE_ANOMALY_LABELS[a.code] || a.code} : ${a.detail}`)));
+    card.append(list);
+  } else {
+    card.append(el("p", "Rien à signaler.", "meta"));
+  }
+  return card;
+}
+
+async function loadInvoices() {
+  if (invoicesView.loaded) return;
+  invoicesView.loaded = true;
+  const error = document.getElementById("invoices-error");
+  error.hidden = true;
+  try {
+    const data = await getJson("/api/factures");
+    showReaders(data.comparison);
+    const flagged = data.invoices.filter((invoice) => invoice.anomalies.length).length;
+    const reader = data.invoices.length ? READER_LABELS[data.invoices[0].reader] || data.invoices[0].reader : "";
+    document.getElementById("invoices-summary").textContent = data.invoices.length
+      ? `${data.invoices.length} factures lues par ${reader}, ${flagged} à vérifier.`
+      : "Aucune facture chargée.";
+    document.getElementById("invoice-cards").replaceChildren(...data.invoices.map(invoiceCard));
+  } catch (failure) {
+    invoicesView.loaded = false;
+    error.textContent = `${failure.message} Rechargez la page dans un instant.`;
+    error.hidden = false;
+  }
+}
+
 function onViewChange() {
   showView();
   if (location.hash === "#tableau-de-bord") loadDashboard();
   if (location.hash === "#comptabilite") loadAccounting();
   if (location.hash === "#alertes") loadAlerts();
+  if (location.hash === "#factures") loadInvoices();
 }
 
 window.addEventListener("hashchange", onViewChange);

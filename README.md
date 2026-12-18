@@ -37,6 +37,9 @@ python -m scripts.load_planning --dry-run  # nettoyage du planning des poses et 
 python -m scripts.load_planning            # écriture dans Postgres (relançable, remplace le contenu)
 python -m scripts.load_accounting --dry-run  # contrôle de l'export comptable et rapport
 python -m scripts.load_accounting            # écriture dans Postgres (relançable, remplace le contenu)
+python -m eval.compare_invoices               # lecture des factures scannées, VLM contre OCR (appels Groq)
+python -m scripts.load_invoices --dry-run     # contrôle des factures lues contre les tarifs
+python -m scripts.load_invoices               # écriture dans Postgres (relançable, remplace le contenu)
 ```
 
 ## Étapes
@@ -51,3 +54,4 @@ python -m scripts.load_accounting            # écriture dans Postgres (relança
 | 6 | Comptabilité, rapprochement, heures de pose (`/api/compta/qualite`, `/api/dashboard/rapprochement`, `/api/dashboard/heures`) | [docs/etapes/06-compta-planning.md](docs/etapes/06-compta-planning.md) |
 | 7 | Alertes (`/api/alertes`) | [docs/etapes/07-alertes-anomalies.md](docs/etapes/07-alertes-anomalies.md) |
 | 8 | Évaluation sur 10 questions (`python -m eval.run_eval`) | [docs/etapes/08-evaluation.md](docs/etapes/08-evaluation.md) |
+| 9 | Factures scannées, VLM contre OCR (`/api/factures`) | [docs/etapes/09-factures-scannees.md](docs/etapes/09-factures-scannees.md) |
